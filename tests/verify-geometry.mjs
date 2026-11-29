@@ -80,6 +80,29 @@ for (const presetId of ["hidpi-optimum", "hybrid-100"]) {
   }
 }
 
+// Validate that Dark core and Light core produce distinct SVGs for all 17 roles,
+// and that Unavailable ("no") follows theme.stroke without translucent rim strokes.
+for (const presetId of ["hidpi-optimum", "hybrid-100"]) {
+  const preset = PRESETS[presetId];
+  for (const role of CURSOR_ROLES) {
+    const darkRes = buildCursorSvg(role.id, preset, "dark", { showGuides: false, showShadow: true });
+    const lightRes = buildCursorSvg(role.id, preset, "light", { showGuides: false, showShadow: true });
+    assert.notEqual(
+      darkRes.svg,
+      lightRes.svg,
+      `Dark and Light SVGs must differ for ${presetId}/${role.id}`
+    );
+  }
+  const noDark = buildCursorSvg("no", preset, "dark", { showGuides: false, showShadow: true });
+  const noLight = buildCursorSvg("no", preset, "light", { showGuides: false, showShadow: true });
+  assert.ok(noDark.svg.includes('stroke="#FFFFFF"'), `Dark "no" must use #FFFFFF stroke (${presetId})`);
+  assert.ok(noLight.svg.includes('stroke="#141414"'), `Light "no" must use #141414 stroke (${presetId})`);
+  assert.ok(
+    !noDark.svg.includes("rgba(") && !noLight.svg.includes("rgba("),
+    `"no" must not emit translucent rim strokes (${presetId})`
+  );
+}
+
 // 3. HiDPI optimum bilateral symmetry check.
 {
   const arrow = buildArrowPoints(PRESETS["hidpi-optimum"]);

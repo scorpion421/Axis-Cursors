@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-11-29
+
+### Fixed
+
+- Aligned the `Unavailable` (`no` / `unavailable.cur`) cursor outline with the active `Dark core` (`#FFFFFF` border) and `Light core` (`#141414` border) contrast system using a single crisp stroke and theme-tuned Fluent red fill instead of a hardcoded white-and-gray double rim.
+
 ## [1.0.1] - 2026-11-29
 
 ### Fixed

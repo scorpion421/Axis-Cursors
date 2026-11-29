@@ -24,7 +24,7 @@ export const THEMES = {
     detail: "rgba(20,20,20,0.26)",
     accent: "#0078D4",
     track: "#D8D8D8",
-    danger: "#D13438",
+    danger: "#E83B40",
     shadowColor: "#000000"
   }
 };
@@ -979,10 +979,7 @@ export function buildCursorSvg(kind = "arrow", rawParams = {}, themeId = "dark",
     metrics = { leftAngle: pen.angleDeg, rightAngle: pen.angleDeg, axisAngle: pen.angleDeg, apexAngle: 0, symmetryDelta: 0, centroidAxisOffset: 0 };
   } else if (kind === "no") {
     const noSpec = buildNoSpec();
-    const rimColor = theme.id === "light" ? "rgba(20,20,20,0.45)" : "rgba(0,0,0,0.35)";
-    contentMarkup =
-      `<path d="${noSpec.path}" fill="none" fill-rule="evenodd" stroke="${rimColor}" stroke-width="${fmt(p.outlineWidth * 2.5)}" stroke-linejoin="round"/>` +
-      `<path d="${noSpec.path}" fill="${theme.danger}" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="${fmt(p.outlineWidth * 1.75)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
+    contentMarkup = `<path d="${noSpec.path}" fill="${theme.danger}" fill-rule="evenodd" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.75)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
     hotspot = noSpec.hotspot;
     centroid = noSpec.centroid;
     pointsForBounds = noSpec.points;
