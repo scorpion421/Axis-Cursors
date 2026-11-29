@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 cursor design workbench</title>
+  <style>
+    :root {
+      --bg-app: #f3f3f3;
+      --bg-card: #ffffff;
+      --bg-subtle: #f9f9f9;
+      --bg-control: #ffffff;
+      --border-card: #e2e2e2;
+      --border-control: #d1d1d1;
+      --text-primary: #1b1b1b;
+      --text-secondary: #5c5c5c;
+      --accent: #0067c0;
+      --accent-hover: #005a9e;
+      --accent-text: #ffffff;
+      --badge-bg: #eef4fa;
+      --badge-text: #005096;
+      --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #202020;
+      --bg-card: #2b2b2b;
+      --bg-subtle: #252525;
+      --bg-control: #323232;
+      --border-card: #3a3a3a;
+      --border-control: #4a4a4a;
+      --text-primary: #f3f3f3;
+      --text-secondary: #b5b5b5;
+      --accent: #60cdff;
+      --accent-hover: #4cc2ff;
+      --accent-text: #001d35;
+      --badge-bg: #1e3548;
+      --badge-text: #8cdbff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-control);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-control);
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1020px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .preset-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .preview-stage-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .stage-box {
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      position: relative;
+      min-height: 148px;
+    }
+
+    .stage-label {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+
+    .raster-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .raster-1x-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      padding: 6px 10px;
+      min-height: 68px;
+    }
+
+    .zoom-box {
+      border: 1px solid var(--border-control);
+      border-radius: 4px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .zoom-box canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      font-size: 12px;
+      border-top: 1px solid var(--border-card);
+      padding-top: 8px;
+    }
+
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metric-k {
+      color: var(--text-secondary);
+    }
+
+    .metric-v {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-card {
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--accent);
+    }
+
+    .gallery-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .gallery-stage {
+      height: 76px;
+      border-radius: 4px;
+      border: 1px solid var(--border-control);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .gallery-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .gallery-title {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .gallery-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .testpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1020px) {
+      .testpad-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .test-tile {
+      border-radius: 6px;
+      border: 1px solid var(--border-control);
+      padding: 12px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+
+    .tile-title {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tile-light {
+      background: #ffffff;
+      color: #1b1b1b;
+    }
+
+    .tile-dark {
+      background: #1e1e1e;
+      color: #f3f3f3;
+    }
+
+    .tile-midgray {
+      background: #808080;
+      color: #ffffff;
+    }
+
+    .tile-code {
+      padding: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .code-half {
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .tile-busy {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
+        linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
+        linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      color: #1b1b1b;
+    }
+
+    .fluent-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .mock-link {
+      text-decoration: underline;
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .target-arena {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .target-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #0067c0;
+      background: #eef4fa;
+      color: #004578;
+      border-radius: 3px;
+      padding: 0;
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .target-dot {
+      width: 2px;
+      height: 2px;
+      background: #c50f1f;
+      border-radius: 50%;
+    }
+
+    .hand-compare-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hand-hover-box {
+      border: 1px dashed var(--border-control);
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    @media (max-width: 960px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-head span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .slider-head span:last-child {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .json-box {
+      margin-top: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card topbar">
+      <div class="title-block">
+        <h1>Windows 11 cursor design workbench</h1>
+        <p>Parametric comparison across all 17 Windows 11 cursor roles, 30 FPS animations, and multi-DPI rasterization</p>
+      </div>
+      <div class="toolbar-controls">
+        <div class="seg-group" id="preset-tabs" aria-label="Geometry preset">
+          <button type="button" class="seg-btn active" data-preset="hidpi-optimum">HiDPI optimum</button>
+          <button type="button" class="seg-btn" data-preset="hybrid-100">100% DPI hybrid</button>
+          <button type="button" class="seg-btn" data-preset="legacy-classic">Windows legacy</button>
+        </div>
+
+        <div class="seg-group" id="theme-tabs" aria-label="Cursor core theme">
+          <button type="button" class="seg-btn active" data-core="dark">Dark core</button>
+          <button type="button" class="seg-btn" data-core="light">Light core</button>
+        </div>
+
+        <div class="seg-group" id="kind-tabs" aria-label="Cursor state">
+          <button type="button" class="seg-btn active" data-kind="arrow">Arrow</button>
+          <button type="button" class="seg-btn" data-kind="hand-ergonomic">Ergonomic hand</button>
+          <button type="button" class="seg-btn" data-kind="hand-classic">Classic hand</button>
+        </div>
+
+        <label class="toggle-pill">
+          <input type="checkbox" id="opt-guides" checked />
+          Geometric guides
+        </label>
+
+        <label class="toggle-pill">
+          <input type="checkbox" id="opt-shadow" checked />
+          Drop shadow
+        </label>
+
+        <label class="toggle-pill">
+          <input type="checkbox" id="opt-mirror" />
+          Mirror left-handed
+        </label>
+
+        <button type="button" class="btn" id="btn-chrome-theme">Chrome: Light</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Side-by-side geometry comparison and 8x pixel inspector</h2>
+          <div class="section-sub">Active role: <strong id="active-role-name">Normal select</strong>. Click any role in the 17-cursor gallery below to inspect it here.</div>
+        </div>
+        <div class="toolbar-controls">
+          <div class="seg-group" id="surface-tabs" aria-label="Preview backdrop">
+            <button type="button" class="seg-btn active" data-surface="light">Light</button>
+            <button type="button" class="seg-btn" data-surface="dark">Dark</button>
+            <button type="button" class="seg-btn" data-surface="gray">Mid-gray #808080</button>
+          </div>
+          <div class="seg-group" id="dpi-tabs" aria-label="DPI raster scale">
+            <button type="button" class="seg-btn active" data-dpi="1">100% (32px)</button>
+            <button type="button" class="seg-btn" data-dpi="1.25">125% (40px)</button>
+            <button type="button" class="seg-btn" data-dpi="1.5">150% (48px)</button>
+            <button type="button" class="seg-btn" data-dpi="2">200% (64px)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-grid" id="compare-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Complete 17-cursor Windows 11 set (live preview)</h2>
+          <div class="section-sub">Includes live 30 FPS .ani animation preview for Busy and Working in background. Click any card to inspect and test it live.</div>
+        </div>
+        <div class="section-sub" id="gallery-surface-label">Backdrop: Light #FFFFFF</div>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Live interactive cursor test pad</h2>
+          <div class="section-sub">Move your real pointer across each surface. Links use the selected Hand cursor (<span id="active-hand-label">Ergonomic hand</span>); surfaces use the active role (<span id="active-surface-role-label">arrow</span>).</div>
+        </div>
+        <div class="section-sub" id="cursor-status">Live CSS cursor active</div>
+      </div>
+
+      <div class="testpad-grid" id="testpad-grid">
+        <div class="test-tile tile-light live-arrow-zone">
+          <div class="tile-title">1. Light UI surface (#FFFFFF)</div>
+          <div class="fluent-row">
+            <label class="live-hand-zone"><input type="checkbox" checked /> Fluent option</label>
+            <a href="#light-link" class="mock-link live-hand-zone" style="color:#0067c0;" onclick="return false;">Settings link</a>
+            <button type="button" class="btn live-hand-zone" style="background:#f5f5f5;color:#1b1b1b;border-color:#d1d1d1;">Apply</button>
+          </div>
+          <div class="section-sub" style="color:#5c5c5c;">Check crispness on white panels and subtle 1px borders.</div>
+        </div>
+
+        <div class="test-tile tile-dark live-arrow-zone">
+          <div class="tile-title">2. Dark UI surface (#1E1E1E)</div>
+          <div class="fluent-row">
+            <label class="live-hand-zone"><input type="checkbox" checked /> Dark toggle</label>
+            <a href="#dark-link" class="mock-link live-hand-zone" style="color:#60cdff;" onclick="return false;">Documentation</a>
+            <button type="button" class="btn live-hand-zone" style="background:#2d2d2d;color:#f3f3f3;border-color:#4a4a4a;">Close</button>
+          </div>
+          <div class="section-sub" style="color:#b5b5b5;">Dark core prevents OLED haloing; white stroke holds edge sharpness.</div>
+        </div>
+
+        <div class="test-tile tile-midgray live-arrow-zone">
+          <div class="tile-title">3. Mid-gray stress test (#808080)</div>
+          <div class="fluent-row">
+            <a href="#gray-link" class="mock-link live-hand-zone" style="color:#ffffff;background:rgba(0,0,0,0.22);" onclick="return false;">Hover mid-gray link</a>
+          </div>
+          <div class="section-sub" style="color:#f5f5f5;">XOR inversion cursors vanish here; dual-contrast remains legible.</div>
+        </div>
+
+        <div class="test-tile tile-code live-arrow-zone">
+          <div class="code-half" style="background:#fafafa;color:#1b1b1b;border-right:1px solid #e0e0e0;">
+            <div><span style="color:#0000ff;">const</span> left = <span style="color:#098658;">0</span>;</div>
+            <div><span style="color:#0000ff;">const</span> axis = <span style="color:#098658;">24</span>;</div>
+            <div><span style="color:#0000ff;">if</span> (ill || l1) {</div>
+            <div>&nbsp;&nbsp;<a href="#code1" class="mock-link live-hand-zone" style="color:#0067c0;" onclick="return false;">snapToGrid()</a>;</div>
+            <div>}</div>
+          </div>
+          <div class="code-half" style="background:#181818;color:#d4d4d4;">
+            <div><span style="color:#569cd6;">const</span> left = <span style="color:#b5cea8;">0</span>;</div>
+            <div><span style="color:#569cd6;">const</span> axis = <span style="color:#b5cea8;">24</span>;</div>
+            <div><span style="color:#569cd6;">if</span> (ill || l1) {</div>
+            <div>&nbsp;&nbsp;<a href="#code2" class="mock-link live-hand-zone" style="color:#60cdff;" onclick="return false;">snapToGrid()</a>;</div>
+            <div>}</div>
+          </div>
+        </div>
+
+        <div class="test-tile tile-busy live-arrow-zone">
+          <div style="background:#0067c0;color:#ffffff;padding:8px 10px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:600;">5. Accent banner &amp; checkerboard</span>
+            <a href="#banner-link" class="mock-link live-hand-zone" style="color:#ffffff;" onclick="return false;">Open</a>
+          </div>
+          <div style="background:rgba(255,255,255,0.88);padding:6px 8px;border-radius:4px;font-size:11.5px;">
+            High-frequency pattern tests contour separation and drop shadow depth.
+          </div>
+        </div>
+
+        <div class="test-tile live-arrow-zone" style="background:var(--bg-subtle);">
+          <div class="tile-title">6. Precision target &amp; Arrow-to-Hand jump</div>
+          <div class="target-arena">
+            <button type="button" class="target-btn" data-size="10" style="width:10px;height:10px;" title="10px target"><span class="target-dot"></span></button>
+            <button type="button" class="target-btn" data-size="14" style="width:14px;height:14px;" title="14px target"><span class="target-dot"></span></button>
+            <button type="button" class="target-btn" data-size="18" style="width:18px;height:18px;" title="18px target"><span class="target-dot"></span></button>
+            <span id="click-readout" class="metric-v" style="color:var(--text-secondary);">Click a target center</span>
+          </div>
+          <div class="hand-compare-strip">
+            <div class="hand-hover-box" id="hover-ergo-box">Hover: Ergonomic tilted hand</div>
+            <div class="hand-hover-box" id="hover-classic-box">Hover: Classic upright hand</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Fine-tuning parameters and preset JSON</h2>
+          <div class="section-sub">Adjust the active preset live and copy parameters or inspect generated build files in dist/</div>
+        </div>
+        <div class="toolbar-controls">
+          <button type="button" class="btn" id="btn-reset">Reset preset</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-json">Copy preset JSON</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <label class="slider-field">
+          <div class="slider-head"><span>Axis angle (deg)</span><span id="val-axisAngle">24</span></div>
+          <input type="range" id="sl-axisAngle" min="16" max="30" step="0.5" value="24" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-head"><span>Apex angle (deg)</span><span id="val-apexAngle">38</span></div>
+          <input type="range" id="sl-apexAngle" min="32" max="44" step="0.5" value="38" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-head"><span>Stem length (px)</span><span id="val-stemLength">6.6</span></div>
+          <input type="range" id="sl-stemLength" min="4.0" max="9.0" step="0.2" value="6.6" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-head"><span>Rear corner radius (px)</span><span id="val-rearRadius">1.15</span></div>
+          <input type="range" id="sl-rearRadius" min="0.0" max="2.2" step="0.05" value="1.15" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-head"><span>Outline width (px)</span><span id="val-outlineWidth">1.35</span></div>
+          <input type="range" id="sl-outlineWidth" min="0.8" max="2.0" step="0.05" value="1.35" />
+        </label>
+
+        <label class="slider-field">
+          <div class="slider-head"><span>Shadow opacity (%)</span><span id="val-shadowOpacity">22%</span></div>
+          <input type="range" id="sl-shadowOpacity" min="0" max="35" step="1" value="22" />
+        </label>
+
+        <div class="slider-field">
+          <div class="slider-head"><span>Stroke join</span><span id="val-strokeJoin">round</span></div>
+          <div class="seg-group" id="join-tabs" style="width:100%;">
+            <button type="button" class="seg-btn active" data-join="round" style="flex:1;">Round</button>
+            <button type="button" class="seg-btn" data-join="miter" style="flex:1;">Miter</button>
+          </div>
+        </div>
+      </div>
+
+      <pre class="json-box" id="json-output"></pre>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const VIEWBOX_SIZE = 32;
+      const DEFAULT_HOTSPOT = { x: 4, y: 4 };
+
+      const THEMES = {
+        dark: {
+          id: "dark",
+          label: "Dark core",
+          fill: "#141414",
+          stroke: "#FFFFFF",
+          detail: "rgba(255,255,255,0.28)",
+          accent: "#38BDF8",
+          track: "#3A3A3A",
+          danger: "#D13438",
+          shadowColor: "#000000"
+        },
+        light: {
+          id: "light",
+          label: "Light core",
+          fill: "#FFFFFF",
+          stroke: "#141414",
+          detail: "rgba(20,20,20,0.26)",
+          accent: "#0078D4",
+          track: "#D8D8D8",
+          danger: "#D13438",
+          shadowColor: "#000000"
+        }
+      };
+
+      const PRESETS = {
+        "hidpi-optimum": {
+          id: "hidpi-optimum",
+          label: "HiDPI optimum",
+          mode: "symmetric",
+          axisAngle: 24,
+          apexAngle: 38,
+          flankLength: 17.8,
+          notchInset: 1.8,
+          stemLength: 6.6,
+          stemWidthTop: 3.1,
+          stemWidthBottom: 3.6,
+          rearRadius: 1.15,
+          outlineWidth: 1.35,
+          shadowOpacity: 0.22,
+          strokeJoin: "round",
+          mirror: false
+        },
+        "hybrid-100": {
+          id: "hybrid-100",
+          label: "100% DPI hybrid",
+          mode: "hybrid-vertical",
+          axisAngle: 19,
+          apexAngle: 38,
+          flankLength: 17.8,
+          notchInset: 1.8,
+          stemLength: 6.6,
+          stemWidthTop: 3.1,
+          stemWidthBottom: 3.6,
+          rearRadius: 1.15,
+          outlineWidth: 1.0,
+          shadowOpacity: 0.22,
+          strokeJoin: "round",
+          mirror: false
+        },
+        "legacy-classic": {
+          id: "legacy-classic",
+          label: "Windows legacy reference",
+          mode: "legacy",
+          axisAngle: 22.5,
+          apexAngle: 45,
+          flankLength: 17.0,
+          notchInset: 0,
+          stemLength: 6.5,
+          stemWidthTop: 3.0,
+          stemWidthBottom: 3.0,
+          rearRadius: 0,
+          outlineWidth: 1.1,
+          shadowOpacity: 0.2,
+          strokeJoin: "miter",
+          mirror: false
+        }
+      };
+
+      const CURSOR_ROLES = [
+        { id: "arrow", regKey: "Arrow", file: "normal.cur", animated: false, label: "Normal select", hotspot: { x: 4, y: 4 } },
+        { id: "help", regKey: "Help", file: "help.cur", animated: false, label: "Help select", hotspot: { x: 4, y: 4 } },
+        { id: "app-starting", regKey: "AppStarting", file: "working.ani", animated: true, frames: 30, jiffies: 2, label: "Working in background", hotspot: { x: 4, y: 4 } },
+        { id: "wait", regKey: "Wait", file: "busy.ani", animated: true, frames: 30, jiffies: 2, label: "Busy", hotspot: { x: 16, y: 16 } },
+        { id: "crosshair", regKey: "Crosshair", file: "precision.cur", animated: false, label: "Precision select", hotspot: { x: 16, y: 16 } },
+        { id: "ibeam", regKey: "IBeam", file: "text.cur", animated: false, label: "Text select", hotspot: { x: 16, y: 16 } },
+        { id: "nwpen", regKey: "NWPen", file: "handwriting.cur", animated: false, label: "Handwriting", hotspot: { x: 4, y: 4 } },
+        { id: "no", regKey: "No", file: "unavailable.cur", animated: false, label: "Unavailable", hotspot: { x: 16, y: 16 } },
+        { id: "size-ns", regKey: "SizeNS", file: "size_ns.cur", animated: false, label: "Vertical resize", hotspot: { x: 16, y: 16 } },
+        { id: "size-we", regKey: "SizeWE", file: "size_we.cur", animated: false, label: "Horizontal resize", hotspot: { x: 16, y: 16 } },
+        { id: "size-nwse", regKey: "SizeNWSE", file: "size_nwse.cur", animated: false, label: "Diagonal resize 1", hotspot: { x: 16, y: 16 } },
+        { id: "size-nesw", regKey: "SizeNESW", file: "size_nesw.cur", animated: false, label: "Diagonal resize 2", hotspot: { x: 16, y: 16 } },
+        { id: "size-all", regKey: "SizeAll", file: "move.cur", animated: false, label: "Move", hotspot: { x: 16, y: 16 } },
+        { id: "up-arrow", regKey: "UpArrow", file: "alternate.cur", animated: false, label: "Alternate select", hotspot: { x: 16, y: 4 } },
+        { id: "hand-ergonomic", regKey: "Hand", file: "link.cur", animated: false, label: "Link select", hotspot: { x: 4, y: 4 } },
+        { id: "pin", regKey: "Pin", file: "location.cur", animated: false, label: "Location select", hotspot: { x: 4, y: 4 } },
+        { id: "person", regKey: "Person", file: "person.cur", animated: false, label: "Person select", hotspot: { x: 4, y: 4 } }
+      ];
+
+      function degToRad(deg) { return (deg * Math.PI) / 180; }
+      function unitDown(deg) { const r = degToRad(deg); return { x: Math.sin(r), y: Math.cos(r) }; }
+      function normalRight(deg) { const r = degToRad(deg); return { x: Math.cos(r), y: -Math.sin(r) }; }
+      function addVec(a, b) { return { x: a.x + b.x, y: a.y + b.y }; }
+      function subVec(a, b) { return { x: a.x - b.x, y: a.y - b.y }; }
+      function scaleVec(v, s) { return { x: v.x * s, y: v.y * s }; }
+      function vecLength(v) { return Math.hypot(v.x, v.y); }
+      function fmt(n) { return Number(n.toFixed(3)).toString(); }
+
+      function normalizeParams(rawParams = {}) {
+        const base = PRESETS[rawParams.id] || PRESETS["hidpi-optimum"];
+        const p = { ...base, ...rawParams };
+        if (p.mode === "hybrid-vertical") {
+          p.axisAngle = p.apexAngle / 2;
+        }
+        return p;
+      }
+
+      function maybeMirrorPoint(pt, mirror) {
+        if (!mirror) return pt;
+        return { x: VIEWBOX_SIZE - pt.x, y: pt.y };
+      }
+
+      function resolveArrowAngles(params) {
+        const p = normalizeParams(params);
+        if (p.mode === "hybrid-vertical") {
+          return { leftAngle: 0, rightAngle: p.apexAngle, axisAngle: p.apexAngle / 2, apexAngle: p.apexAngle };
+        }
+        if (p.mode === "legacy") {
+          return { leftAngle: 0, rightAngle: 45, axisAngle: 26.565, apexAngle: 45 };
+        }
+        return {
+          leftAngle: p.axisAngle - p.apexAngle / 2,
+          rightAngle: p.axisAngle + p.apexAngle / 2,
+          axisAngle: p.axisAngle,
+          apexAngle: p.apexAngle
+        };
+      }
+
+      function buildArrowPoints(rawParams) {
+        const p = normalizeParams(rawParams);
+        const hx = DEFAULT_HOTSPOT.x;
+        const hy = DEFAULT_HOTSPOT.y;
+        let localPoints;
+        const angles = resolveArrowAngles(p);
+
+        if (p.mode === "legacy") {
+          localPoints = [
+            { x: 0, y: 0 },
+            { x: 0, y: 17.0 },
+            { x: 4.6, y: 13.4 },
+            { x: 7.3, y: 19.3 },
+            { x: 10.0, y: 18.0 },
+            { x: 7.1, y: 12.0 },
+            { x: 12.0, y: 12.0 }
+          ];
+        } else {
+          const uLeft = unitDown(angles.leftAngle);
+          const uRight = unitDown(angles.rightAngle);
+          const uAxis = unitDown(angles.axisAngle);
+          const nAxis = normalRight(angles.axisAngle);
+
+          const tip = { x: 0, y: 0 };
+          const leftWing = scaleVec(uLeft, p.flankLength);
+          const rightWing = scaleVec(uRight, p.flankLength);
+          const chordDist = p.flankLength * Math.cos(degToRad(angles.apexAngle / 2));
+          const notchDist = chordDist - p.notchInset;
+          const tailDist = notchDist + p.stemLength;
+
+          const notchCenter = scaleVec(uAxis, notchDist);
+          const tailCenter = scaleVec(uAxis, tailDist);
+
+          const leftNotch = subVec(notchCenter, scaleVec(nAxis, p.stemWidthTop / 2));
+          const rightNotch = addVec(notchCenter, scaleVec(nAxis, p.stemWidthTop / 2));
+          const leftTail = subVec(tailCenter, scaleVec(nAxis, p.stemWidthBottom / 2));
+          const rightTail = addVec(tailCenter, scaleVec(nAxis, p.stemWidthBottom / 2));
+
+          localPoints = [tip, leftWing, leftNotch, leftTail, rightTail, rightNotch, rightWing];
+        }
+
+        const translated = localPoints.map((pt) =>
+          maybeMirrorPoint({ x: pt.x + hx, y: pt.y + hy }, Boolean(p.mirror))
+        );
+        const hotspot = maybeMirrorPoint({ x: hx, y: hy }, Boolean(p.mirror));
+        return { points: translated, hotspot, angles, params: p };
+      }
+
+      function buildRoundedPolygonPath(points, radii = []) {
+        const n = points.length;
+        if (n < 3) return "";
+        const cmds = [];
+        for (let i = 0; i < n; i++) {
+          const prev = points[(i - 1 + n) % n];
+          const curr = points[i];
+          const next = points[(i + 1) % n];
+          const vPrev = subVec(prev, curr);
+          const vNext = subVec(next, curr);
+          const lenPrev = vecLength(vPrev);
+          const lenNext = vecLength(vNext);
+          const rRequested = radii[i] === undefined ? 0 : Math.max(0, radii[i]);
+          const maxR = 0.45 * Math.min(lenPrev, lenNext);
+          const r = Math.min(rRequested, maxR);
+
+          if (r <= 1e-4 || lenPrev <= 1e-6 || lenNext <= 1e-6) {
+            cmds.push(`${i === 0 ? "M" : "L"} ${fmt(curr.x)} ${fmt(curr.y)}`);
+          } else {
+            const pIn = addVec(curr, scaleVec(vPrev, r / lenPrev));
+            const pOut = addVec(curr, scaleVec(vNext, r / lenNext));
+            cmds.push(`${i === 0 ? "M" : "L"} ${fmt(pIn.x)} ${fmt(pIn.y)}`);
+            cmds.push(`Q ${fmt(curr.x)} ${fmt(curr.y)} ${fmt(pOut.x)} ${fmt(pOut.y)}`);
+          }
+        }
+        cmds.push("Z");
+        return cmds.join(" ");
+      }
+
+      function computePolygonCentroid(points) {
+        const n = points.length;
+        if (n === 0) return { x: 0, y: 0 };
+        let twiceArea = 0;
+        let cx = 0;
+        let cy = 0;
+        for (let i = 0; i < n; i++) {
+          const p0 = points[i];
+          const p1 = points[(i + 1) % n];
+          const cross = p0.x * p1.y - p1.x * p0.y;
+          twiceArea += cross;
+          cx += (p0.x + p1.x) * cross;
+          cy += (p0.y + p1.y) * cross;
+        }
+        if (Math.abs(twiceArea) < 1e-9) {
+          const sum = points.reduce((acc, pt) => ({ x: acc.x + pt.x, y: acc.y + pt.y }), { x: 0, y: 0 });
+          return { x: sum.x / n, y: sum.y / n };
+        }
+        return { x: cx / (3 * twiceArea), y: cy / (3 * twiceArea) };
+      }
+
+      function cubicPoint(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        return {
+          x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+          y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y
+        };
+      }
+
+      function sampleSegments(segments, steps = 12) {
+        const pts = [];
+        for (const seg of segments) {
+          if (seg.type === "M" || seg.type === "L") {
+            pts.push(seg.p);
+          } else if (seg.type === "C") {
+            const prev = pts[pts.length - 1];
+            for (let s = 1; s <= steps; s++) {
+              pts.push(cubicPoint(prev, seg.c1, seg.c2, seg.p, s / steps));
+            }
+          }
+        }
+        return pts;
+      }
+
+      function segmentsToPath(segments) {
+        const parts = [];
+        for (const seg of segments) {
+          if (seg.type === "M") parts.push(`M ${fmt(seg.p.x)} ${fmt(seg.p.y)}`);
+          else if (seg.type === "L") parts.push(`L ${fmt(seg.p.x)} ${fmt(seg.p.y)}`);
+          else if (seg.type === "C") {
+            parts.push(`C ${fmt(seg.c1.x)} ${fmt(seg.c1.y)} ${fmt(seg.c2.x)} ${fmt(seg.c2.y)} ${fmt(seg.p.x)} ${fmt(seg.p.y)}`);
+          } else if (seg.type === "Z") parts.push("Z");
+        }
+        return parts.join(" ");
+      }
+
+      function transformLocalSegments(localSegments, origin, angleDeg, mirror, scale = 1) {
+        const u = unitDown(angleDeg);
+        const n = normalRight(angleDeg);
+        const mapPt = (lx, ly) => {
+          const sx = lx * scale;
+          const sy = ly * scale;
+          const wx = origin.x + sy * u.x + sx * n.x;
+          const wy = origin.y + sy * u.y + sx * n.y;
+          return maybeMirrorPoint({ x: wx, y: wy }, mirror);
+        };
+        return localSegments.map((seg) => {
+          if (seg.type === "M" || seg.type === "L") return { type: seg.type, p: mapPt(seg.x, seg.y) };
+          if (seg.type === "C") {
+            return { type: "C", c1: mapPt(seg.x1, seg.y1), c2: mapPt(seg.x2, seg.y2), p: mapPt(seg.x, seg.y) };
+          }
+          return { type: "Z" };
+        });
+      }
+
+      function buildHandSpec(kind, rawParams = {}, scale = 1) {
+        const p = normalizeParams(rawParams);
+        const mirror = Boolean(p.mirror);
+        const localOutline = [
+          { type: "M", x: 0, y: 0 },
+          { type: "C", x1: 0.85, y1: 0.0, x2: 1.8, y2: 0.55, x: 2.15, y: 1.55 },
+          { type: "L", x: 2.35, y: 8.1 },
+          { type: "C", x1: 2.7, y1: 7.35, x2: 4.25, y2: 7.35, x: 4.55, y: 8.65 },
+          { type: "L", x: 4.55, y: 9.55 },
+          { type: "C", x1: 4.9, y1: 8.45, x2: 6.4, y2: 8.6, x: 6.6, y: 9.85 },
+          { type: "L", x: 6.6, y: 10.65 },
+          { type: "C", x1: 6.9, y1: 9.8, x2: 8.0, y2: 10.1, x: 8.0, y: 11.45 },
+          { type: "L", x: 7.8, y: 14.25 },
+          { type: "C", x1: 7.65, y1: 17.2, x2: 5.8, y2: 19.6, x: 3.0, y: 19.8 },
+          { type: "C", x1: 0.9, y1: 19.9, x2: -0.65, y2: 18.9, x: -1.35, y: 17.05 },
+          { type: "C", x1: -2.4, y1: 14.8, x2: -2.6, y2: 12.6, x: -2.05, y: 11.45 },
+          { type: "C", x1: -1.55, y1: 10.55, x2: -0.65, y2: 10.6, x: -0.2, y: 11.35 },
+          { type: "L", x: -0.1, y: 12.25 },
+          { type: "L", x: -0.1, y: 1.65 },
+          { type: "C", x1: -0.15, y1: 0.9, x2: -0.12, y2: 0.35, x: 0, y: 0 },
+          { type: "Z" }
+        ];
+        const crease1Local = [{ type: "M", x: 2.35, y: 8.1 }, { type: "L", x: 2.35, y: 11.1 }];
+        const crease2Local = [{ type: "M", x: 4.55, y: 9.4 }, { type: "L", x: 4.55, y: 11.6 }];
+
+        const isErgonomic = kind === "ergonomic" || kind === "hand-ergonomic";
+        const angleDeg = isErgonomic ? 20 : 0;
+        const origin = isErgonomic ? { x: 4, y: 4 } : { x: 11.5, y: 4 };
+
+        const worldSegments = transformLocalSegments(localOutline, origin, angleDeg, mirror, scale);
+        const crease1 = transformLocalSegments(crease1Local, origin, angleDeg, mirror, scale);
+        const crease2 = transformLocalSegments(crease2Local, origin, angleDeg, mirror, scale);
+        const sampled = sampleSegments(worldSegments, 12);
+        return {
+          path: segmentsToPath(worldSegments),
+          detailPaths: [segmentsToPath(crease1), segmentsToPath(crease2)],
+          sampledPoints: sampled,
+          hotspot: maybeMirrorPoint(origin, mirror),
+          centroid: computePolygonCentroid(sampled),
+          angleDeg
+        };
+      }
+
+      function buildDoubleArrowPath(angleDeg, halfSpan, rearRadius) {
+        const cx = 16, cy = 16, rad = degToRad(angleDeg);
+        const u = { x: Math.sin(rad), y: -Math.cos(rad) };
+        const n = { x: Math.cos(rad), y: Math.sin(rad) };
+        const headLen = 4.6, headHalfW = 3.9, shaftHalfW = 1.05, barbD = halfSpan - headLen;
+        const pt = (along, perp) => ({ x: cx + along * u.x + perp * n.x, y: cy + along * u.y + perp * n.y });
+        const pts = [
+          pt(halfSpan, 0), pt(barbD, headHalfW), pt(barbD, shaftHalfW), pt(-barbD, shaftHalfW), pt(-barbD, headHalfW),
+          pt(-halfSpan, 0), pt(-barbD, -headHalfW), pt(-barbD, -shaftHalfW), pt(barbD, -shaftHalfW), pt(barbD, -headHalfW)
+        ];
+        const r = Math.min(0.65, rearRadius * 0.6);
+        return { path: buildRoundedPolygonPath(pts, [0, r, r * 0.7, r * 0.7, r, 0, r, r * 0.7, r * 0.7, r]), points: pts };
+      }
+
+      function buildFourWayArrowPath(rearRadius) {
+        const cx = 16, cy = 16, tipDist = 11.5, headLen = 4.3, headHalfW = 3.5, shaftHalfW = 1.05, barb = tipDist - headLen;
+        const r = Math.min(0.55, rearRadius * 0.5);
+        const qPts = [], qRadii = [];
+        const armTemplate = [
+          { x: 0, y: -tipDist, r: 0 }, { x: headHalfW, y: -barb, r: r }, { x: shaftHalfW, y: -barb, r: r * 0.65 },
+          { x: shaftHalfW, y: -shaftHalfW, r: r * 0.65 }, { x: barb, y: -shaftHalfW, r: r * 0.65 }, { x: barb, y: -headHalfW, r: r }
+        ];
+        for (let rot = 0; rot < 4; rot++) {
+          const a = (rot * Math.PI) / 2, ca = Math.cos(a), sa = Math.sin(a);
+          for (const t of armTemplate) {
+            qPts.push({ x: cx + t.x * ca - t.y * sa, y: cy + t.x * sa + t.y * ca });
+            qRadii.push(t.r);
+          }
+        }
+        return { path: buildRoundedPolygonPath(qPts, qRadii), points: qPts };
+      }
+
+      function buildIbeamSpec() {
+        const cx = 16, topY = 6.5, botY = 25.5, serifHalf = 3.4, serifThick = 1.45, stemHalf = 0.85, flareY = 2.0;
+        const segs = [
+          { type: "M", p: { x: cx - serifHalf, y: topY } }, { type: "L", p: { x: cx + serifHalf, y: topY } },
+          { type: "L", p: { x: cx + serifHalf, y: topY + serifThick } },
+          { type: "C", c1: { x: cx + stemHalf + 1.1, y: topY + serifThick }, c2: { x: cx + stemHalf, y: topY + serifThick + 0.6 }, p: { x: cx + stemHalf, y: topY + serifThick + flareY } },
+          { type: "L", p: { x: cx + stemHalf, y: botY - serifThick - flareY } },
+          { type: "C", c1: { x: cx + stemHalf, y: botY - serifThick - 0.6 }, c2: { x: cx + stemHalf + 1.1, y: botY - serifThick }, p: { x: cx + serifHalf, y: botY - serifThick } },
+          { type: "L", p: { x: cx + serifHalf, y: botY } }, { type: "L", p: { x: cx - serifHalf, y: botY } },
+          { type: "L", p: { x: cx - serifHalf, y: botY - serifThick } },
+          { type: "C", c1: { x: cx - stemHalf - 1.1, y: botY - serifThick }, c2: { x: cx - stemHalf, y: botY - serifThick - 0.6 }, p: { x: cx - stemHalf, y: botY - serifThick - flareY } },
+          { type: "L", p: { x: cx - stemHalf, y: topY + serifThick + flareY } },
+          { type: "C", c1: { x: cx - stemHalf, y: topY + serifThick + 0.6 }, c2: { x: cx - stemHalf - 1.1, y: topY + serifThick }, p: { x: cx - serifHalf, y: topY + serifThick } },
+          { type: "Z" }
+        ];
+        return { path: segmentsToPath(segs), hotspot: { x: cx, y: 16 }, centroid: { x: cx, y: 16 } };
+      }
+
+      function buildCrosshairSpec() {
+        const cx = 16, cy = 16, rInner = 2.6, rOuter = 11.8, halfW = 0.8, r = 0.55;
+        const rects = [
+          { x1: cx - halfW, y1: cy - rOuter, x2: cx + halfW, y2: cy - rInner },
+          { x1: cx - halfW, y1: cy + rInner, x2: cx + halfW, y2: cy + rOuter },
+          { x1: cx - rOuter, y1: cy - halfW, x2: cx - rInner, y2: cy + halfW },
+          { x1: cx + rInner, y1: cy - halfW, x2: cx + rOuter, y2: cy + halfW }
+        ];
+        const path = rects.map((rc) =>
+          `M ${fmt(rc.x1 + r)} ${fmt(rc.y1)} L ${fmt(rc.x2 - r)} ${fmt(rc.y1)} Q ${fmt(rc.x2)} ${fmt(rc.y1)} ${fmt(rc.x2)} ${fmt(rc.y1 + r)} ` +
+          `L ${fmt(rc.x2)} ${fmt(rc.y2 - r)} Q ${fmt(rc.x2)} ${fmt(rc.y2)} ${fmt(rc.x2 - r)} ${fmt(rc.y2)} ` +
+          `L ${fmt(rc.x1 + r)} ${fmt(rc.y2)} Q ${fmt(rc.x1)} ${fmt(rc.y2)} ${fmt(rc.x1)} ${fmt(rc.y2 - r)} ` +
+          `L ${fmt(rc.x1)} ${fmt(rc.y1 + r)} Q ${fmt(rc.x1)} ${fmt(rc.y1)} ${fmt(rc.x1 + r)} ${fmt(rc.y1)} Z`
+        ).join(" ");
+        return { path, hotspot: { x: cx, y: cy }, centroid: { x: cx, y: cy } };
+      }
+
+      function buildUpArrowSpec(p) {
+        const tipX = 16, tipY = 4, r = p.rearRadius;
+        const pts = [
+          { x: tipX, y: tipY }, { x: tipX + 4.5, y: tipY + 7.2 }, { x: tipX + 1.2, y: tipY + 6.2 },
+          { x: tipX + 1.2, y: tipY + 22.8 }, { x: tipX - 1.2, y: tipY + 22.8 }, { x: tipX - 1.2, y: tipY + 6.2 }, { x: tipX - 4.5, y: tipY + 7.2 }
+        ];
+        return { path: buildRoundedPolygonPath(pts, [0, r, r * 0.75, r, r, r * 0.75, r]), hotspot: { x: tipX, y: tipY }, centroid: computePolygonCentroid(pts) };
+      }
+
+      function buildNwPenSpec(p) {
+        const mirror = Boolean(p.mirror), origin = { x: 4, y: 4 }, angleDeg = 42;
+        const u = unitDown(angleDeg), n = normalRight(angleDeg);
+        const mapPt = (lx, ly) => maybeMirrorPoint({ x: origin.x + ly * u.x + lx * n.x, y: origin.y + ly * u.y + lx * n.y }, mirror);
+        const pts = [mapPt(0, 0), mapPt(-1.85, 5.5), mapPt(-1.85, 20.8), mapPt(0, 22.4), mapPt(1.85, 20.8), mapPt(1.85, 5.5)];
+        const c1 = [mapPt(-1.6, 5.5), mapPt(1.6, 5.5)], c2 = [mapPt(-1.6, 17.6), mapPt(1.6, 17.6)];
+        return {
+          path: buildRoundedPolygonPath(pts, [0, 0.55, 1.35, 1.35, 1.35, 0.55]),
+          detailPaths: [
+            `M ${fmt(c1[0].x)} ${fmt(c1[0].y)} L ${fmt(c1[1].x)} ${fmt(c1[1].y)}`,
+            `M ${fmt(c2[0].x)} ${fmt(c2[0].y)} L ${fmt(c2[1].x)} ${fmt(c2[1].y)}`
+          ],
+          hotspot: maybeMirrorPoint(origin, mirror),
+          centroid: computePolygonCentroid(pts),
+          angleDeg
+        };
+      }
+
+      function buildNoSpec() {
+        const cx = 16, cy = 16, R = 8.8, r = 6.4, w = 1.2, s = Math.sqrt(r * r - w * w), inv = Math.SQRT1_2;
+        const pt = (along, perp) => ({ x: cx + along * inv + perp * inv, y: cy + along * inv - perp * inv });
+        const outer = `M ${fmt(cx)} ${fmt(cy - R)} A ${fmt(R)} ${fmt(R)} 0 1 1 ${fmt(cx)} ${fmt(cy + R)} A ${fmt(R)} ${fmt(R)} 0 1 1 ${fmt(cx)} ${fmt(cy - R)} Z`;
+        const p1 = pt(-s, w), p2 = pt(s, w), q1 = pt(s, -w), q2 = pt(-s, -w);
+        const cut1 = `M ${fmt(p1.x)} ${fmt(p1.y)} L ${fmt(p2.x)} ${fmt(p2.y)} A ${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(p1.x)} ${fmt(p1.y)} Z`;
+        const cut2 = `M ${fmt(q1.x)} ${fmt(q1.y)} L ${fmt(q2.x)} ${fmt(q2.y)} A ${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(q1.x)} ${fmt(q1.y)} Z`;
+        return { path: `${outer} ${cut1} ${cut2}`, hotspot: { x: cx, y: cy }, centroid: { x: cx, y: cy } };
+      }
+
+      function buildSpinnerArcPath(cx, cy, radius, frameIndex, frameCount) {
+        const count = Math.max(1, frameCount || 30);
+        const idx = ((frameIndex % count) + count) % count;
+        const phase = idx / count;
+        const twoPi = Math.PI * 2;
+        const startDeg = phase * 360 - 90 + 35 * Math.sin(twoPi * phase);
+        const sweepDeg = 135 + 75 * (0.5 - 0.5 * Math.cos(twoPi * phase));
+        const endDeg = startDeg + sweepDeg;
+        const sRad = degToRad(startDeg), eRad = degToRad(endDeg);
+        return `M ${fmt(cx + radius * Math.cos(sRad))} ${fmt(cy + radius * Math.sin(sRad))} A ${fmt(radius)} ${fmt(radius)} 0 ${sweepDeg > 180 ? 1 : 0} 1 ${fmt(cx + radius * Math.cos(eRad))} ${fmt(cy + radius * Math.sin(eRad))}`;
+      }
+
+      function buildBadgeHelpMarkup(p, theme) {
+        const bx = p.mirror ? 9.5 : 22.5, by = 18.0;
+        const hook = `M ${fmt(bx - 2.6)} ${fmt(by + 0.4)} C ${fmt(bx - 2.6)} ${fmt(by - 2.0)} ${fmt(bx - 1.1)} ${fmt(by - 3.1)} ${fmt(bx + 0.3)} ${fmt(by - 3.1)} C ${fmt(bx + 2.0)} ${fmt(by - 3.1)} ${fmt(bx + 3.1)} ${fmt(by - 2.0)} ${fmt(bx + 3.1)} ${fmt(by - 0.4)} C ${fmt(bx + 3.1)} ${fmt(by + 1.2)} ${fmt(bx + 1.5)} ${fmt(by + 1.9)} ${fmt(bx + 0.4)} ${fmt(by + 2.9)} C ${fmt(bx)} ${fmt(by + 3.3)} ${fmt(bx)} ${fmt(by + 3.9)} ${fmt(bx)} ${fmt(by + 4.5)}`;
+        const dotY = by + 7.4, strokeW = p.outlineWidth * 1.9, bodyW = 2.1;
+        return `<path d="${hook}" fill="none" stroke="${theme.stroke}" stroke-width="${fmt(bodyW + strokeW)}" stroke-linecap="round"/><circle cx="${fmt(bx)}" cy="${fmt(dotY)}" r="${fmt(1.15 + p.outlineWidth * 0.95)}" fill="${theme.stroke}"/><path d="${hook}" fill="none" stroke="${theme.fill}" stroke-width="${fmt(bodyW)}" stroke-linecap="round"/><circle cx="${fmt(bx)}" cy="${fmt(dotY)}" r="1.15" fill="${theme.fill}"/>`;
+      }
+
+      function buildBadgePinMarkup(p, theme) {
+        const cx = p.mirror ? 9.0 : 23.0, cy = 19.6, R = 3.5, tipY = 26.8, rHole = 1.35;
+        const outer = `M ${fmt(cx)} ${fmt(tipY)} C ${fmt(cx - 2.2)} ${fmt(cy + 3.4)} ${fmt(cx - R)} ${fmt(cy + 1.6)} ${fmt(cx - R)} ${fmt(cy)} A ${fmt(R)} ${fmt(R)} 0 1 1 ${fmt(cx + R)} ${fmt(cy)} C ${fmt(cx + R)} ${fmt(cy + 1.6)} ${fmt(cx + 2.2)} ${fmt(cy + 3.4)} ${fmt(cx)} ${fmt(tipY)} Z`;
+        const hole = `M ${fmt(cx)} ${fmt(cy - rHole)} A ${fmt(rHole)} ${fmt(rHole)} 0 1 0 ${fmt(cx)} ${fmt(cy + rHole)} A ${fmt(rHole)} ${fmt(rHole)} 0 1 0 ${fmt(cx)} ${fmt(cy - rHole)} Z`;
+        return `<path d="${outer} ${hole}" fill="${theme.fill}" fill-rule="evenodd" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.7)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
+      }
+
+      function buildBadgePersonMarkup(p, theme) {
+        const cx = p.mirror ? 9.0 : 23.0, headY = 18.4, headR = 2.05, shoulderTop = 21.5, shoulderBot = 26.2, shoulderHalf = 3.7, strokeW = p.outlineWidth * 1.7;
+        const headPath = `M ${fmt(cx)} ${fmt(headY - headR)} A ${fmt(headR)} ${fmt(headR)} 0 1 1 ${fmt(cx)} ${fmt(headY + headR)} A ${fmt(headR)} ${fmt(headR)} 0 1 1 ${fmt(cx)} ${fmt(headY - headR)} Z`;
+        const torsoPath = `M ${fmt(cx - shoulderHalf)} ${fmt(shoulderBot - 0.8)} C ${fmt(cx - shoulderHalf)} ${fmt(shoulderTop + 0.5)} ${fmt(cx - 2.1)} ${fmt(shoulderTop)} ${fmt(cx)} ${fmt(shoulderTop)} C ${fmt(cx + 2.1)} ${fmt(shoulderTop)} ${fmt(cx + shoulderHalf)} ${fmt(shoulderTop + 0.5)} ${fmt(cx + shoulderHalf)} ${fmt(shoulderBot - 0.8)} Q ${fmt(cx + shoulderHalf)} ${fmt(shoulderBot)} ${fmt(cx + shoulderHalf - 0.9)} ${fmt(shoulderBot)} L ${fmt(cx - shoulderHalf + 0.9)} ${fmt(shoulderBot)} Q ${fmt(cx - shoulderHalf)} ${fmt(shoulderBot)} ${fmt(cx - shoulderHalf)} ${fmt(shoulderBot - 0.8)} Z`;
+        return `<path d="${torsoPath}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeW)}" stroke-linejoin="round" paint-order="stroke fill"/><path d="${headPath}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeW)}" paint-order="stroke fill"/>`;
+      }
+
+      function buildCursorSvg(kind = "arrow", rawParams = {}, themeId = "dark", options = {}) {
+        const p = normalizeParams(rawParams);
+        const theme = THEMES[themeId] || THEMES.dark;
+        const size = options.size ?? 32;
+        const showGuides = Boolean(options.showGuides);
+        const showShadow = options.showShadow !== false;
+        const frameIndex = options.frameIndex ?? 0;
+        const frameCount = options.frameCount ?? 30;
+        const filterId = `cur-shadow-${p.id || "custom"}-${kind}-${theme.id}-${Math.round((p.shadowOpacity || 0) * 100)}-${options.uid || "v"}`;
+
+        let contentMarkup = "";
+        let hotspot = { x: DEFAULT_HOTSPOT.x, y: DEFAULT_HOTSPOT.y };
+        let centroid = { x: 16, y: 16 };
+        let metrics = { leftAngle: 0, rightAngle: 0, axisAngle: 0, apexAngle: 0 };
+
+        const strokeWidth = p.outlineWidth * 2;
+        const strokeJoin = p.strokeJoin === "miter" ? "miter" : "round";
+
+        const makeArrowLayer = () => {
+          const arrow = buildArrowPoints(p);
+          const radii = [0, p.rearRadius, p.rearRadius * 0.75, p.rearRadius, p.rearRadius, p.rearRadius * 0.75, p.rearRadius];
+          const mainPath = buildRoundedPolygonPath(arrow.points, radii);
+          return {
+            markup: `<path d="${mainPath}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeWidth)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>`,
+            hotspot: arrow.hotspot,
+            centroid: computePolygonCentroid(arrow.points),
+            metrics: {
+              leftAngle: Number(arrow.angles.leftAngle.toFixed(2)),
+              rightAngle: Number(arrow.angles.rightAngle.toFixed(2)),
+              axisAngle: Number(arrow.angles.axisAngle.toFixed(2)),
+              apexAngle: Number(arrow.angles.apexAngle.toFixed(2))
+            }
+          };
+        };
+
+        if (kind === "arrow") {
+          const a = makeArrowLayer();
+          contentMarkup = a.markup; hotspot = a.hotspot; centroid = a.centroid; metrics = a.metrics;
+        } else if (kind === "hand-ergonomic" || kind === "hand-classic") {
+          const hand = buildHandSpec(kind === "hand-classic" ? "classic" : "ergonomic", p);
+          const detailMarkup = hand.detailPaths.map((d) => `<path d="${d}" fill="none" stroke="${theme.detail}" stroke-width="0.85" stroke-linecap="round"/>`).join("");
+          contentMarkup = `<path d="${hand.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeWidth)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>${detailMarkup}`;
+          hotspot = hand.hotspot; centroid = hand.centroid;
+          metrics = { leftAngle: hand.angleDeg, rightAngle: hand.angleDeg, axisAngle: hand.angleDeg, apexAngle: 0 };
+        } else if (kind === "help") {
+          const a = makeArrowLayer();
+          contentMarkup = a.markup + buildBadgeHelpMarkup(p, theme);
+          hotspot = a.hotspot; centroid = a.centroid; metrics = a.metrics;
+        } else if (kind === "app-starting") {
+          const a = makeArrowLayer();
+          const cx = p.mirror ? 9.4 : 22.6, cy = 12.2, R = 4.6, ringW = 1.85, haloW = ringW + p.outlineWidth * 1.5;
+          const arcD = buildSpinnerArcPath(cx, cy, R, frameIndex, frameCount);
+          contentMarkup = a.markup +
+            `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}" fill="none" stroke="${theme.stroke}" stroke-width="${fmt(haloW)}" opacity="0.92"/>` +
+            `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}" fill="none" stroke="${theme.track}" stroke-width="${fmt(ringW)}"/>` +
+            `<path d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.15)}" stroke-linecap="round"/>`;
+          hotspot = a.hotspot; centroid = a.centroid; metrics = a.metrics;
+        } else if (kind === "wait") {
+          const cx = 16, cy = 16, R = 8.0, ringW = 2.6, haloW = ringW + p.outlineWidth * 1.8;
+          const arcD = buildSpinnerArcPath(cx, cy, R, frameIndex, frameCount);
+          contentMarkup =
+            `<circle cx="16" cy="16" r="${fmt(R)}" fill="none" stroke="${theme.stroke}" stroke-width="${fmt(haloW)}" opacity="0.92"/>` +
+            `<circle cx="16" cy="16" r="${fmt(R)}" fill="none" stroke="${theme.track}" stroke-width="${fmt(ringW)}"/>` +
+            `<path d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.2)}" stroke-linecap="round"/>`;
+          hotspot = { x: 16, y: 16 }; centroid = { x: 16, y: 16 };
+        } else if (kind === "crosshair") {
+          const ch = buildCrosshairSpec();
+          contentMarkup = `<path d="${ch.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.65)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
+          hotspot = ch.hotspot; centroid = ch.centroid;
+        } else if (kind === "ibeam") {
+          const ib = buildIbeamSpec();
+          contentMarkup = `<path d="${ib.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.65)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
+          hotspot = ib.hotspot; centroid = ib.centroid;
+        } else if (kind === "nwpen") {
+          const pen = buildNwPenSpec(p);
+          const detailMarkup = pen.detailPaths.map((d) => `<path d="${d}" fill="none" stroke="${theme.detail}" stroke-width="0.95" stroke-linecap="round"/>`).join("");
+          contentMarkup = `<path d="${pen.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeWidth)}" stroke-linejoin="round" paint-order="stroke fill"/>${detailMarkup}`;
+          hotspot = pen.hotspot; centroid = pen.centroid;
+          metrics = { leftAngle: pen.angleDeg, rightAngle: pen.angleDeg, axisAngle: pen.angleDeg, apexAngle: 0 };
+        } else if (kind === "no") {
+          const noSpec = buildNoSpec();
+          const rimColor = theme.id === "light" ? "rgba(20,20,20,0.45)" : "rgba(0,0,0,0.35)";
+          contentMarkup =
+            `<path d="${noSpec.path}" fill="none" fill-rule="evenodd" stroke="${rimColor}" stroke-width="${fmt(p.outlineWidth * 2.5)}" stroke-linejoin="round"/>` +
+            `<path d="${noSpec.path}" fill="${theme.danger}" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="${fmt(p.outlineWidth * 1.75)}" stroke-linejoin="round" paint-order="stroke fill"/>`;
+          hotspot = noSpec.hotspot; centroid = noSpec.centroid;
+        } else if (kind === "size-ns" || kind === "size-we" || kind === "size-nwse" || kind === "size-nesw") {
+          const cfg = kind === "size-ns" ? { deg: 0, span: 11.4 } : kind === "size-we" ? { deg: 90, span: 11.4 } : kind === "size-nwse" ? { deg: -45, span: 11.8 } : { deg: 45, span: 11.8 };
+          const dbl = buildDoubleArrowPath(cfg.deg, cfg.span, p.rearRadius);
+          contentMarkup = `<path d="${dbl.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.8)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>`;
+          hotspot = { x: 16, y: 16 }; centroid = { x: 16, y: 16 };
+          metrics = { leftAngle: cfg.deg, rightAngle: cfg.deg, axisAngle: cfg.deg, apexAngle: 0 };
+        } else if (kind === "size-all") {
+          const fw = buildFourWayArrowPath(p.rearRadius);
+          contentMarkup = `<path d="${fw.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.75)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>`;
+          hotspot = { x: 16, y: 16 }; centroid = { x: 16, y: 16 };
+        } else if (kind === "up-arrow") {
+          const up = buildUpArrowSpec(p);
+          contentMarkup = `<path d="${up.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(strokeWidth)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>`;
+          hotspot = up.hotspot; centroid = up.centroid;
+        } else if (kind === "pin" || kind === "person") {
+          const hand = buildHandSpec("ergonomic", p, 0.84);
+          const detailMarkup = hand.detailPaths.map((d) => `<path d="${d}" fill="none" stroke="${theme.detail}" stroke-width="0.78" stroke-linecap="round"/>`).join("");
+          const badgeMarkup = kind === "pin" ? buildBadgePinMarkup(p, theme) : buildBadgePersonMarkup(p, theme);
+          contentMarkup = `<path d="${hand.path}" fill="${theme.fill}" stroke="${theme.stroke}" stroke-width="${fmt(p.outlineWidth * 1.85)}" stroke-linejoin="${strokeJoin}" stroke-miterlimit="6" paint-order="stroke fill"/>${detailMarkup}${badgeMarkup}`;
+          hotspot = hand.hotspot; centroid = hand.centroid;
+          metrics = { leftAngle: hand.angleDeg, rightAngle: hand.angleDeg, axisAngle: hand.angleDeg, apexAngle: 0 };
+        }
+
+        const defs = showShadow && p.shadowOpacity > 0
+          ? `<defs><filter id="${filterId}" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="0.8" dy="1.4" stdDeviation="1.1" flood-color="${theme.shadowColor}" flood-opacity="${fmt(p.shadowOpacity)}"/></filter></defs>`
+          : "";
+        const groupFilter = showShadow && p.shadowOpacity > 0 ? ` filter="url(#${filterId})"` : "";
+
+        let guidesMarkup = "";
+        if (showGuides) {
+          const showAxis = kind === "arrow" || kind === "help" || kind === "app-starting" || kind === "hand-ergonomic" || kind === "nwpen";
+          let flankMarkup = "";
+          let axisMarkup = "";
+          if (showAxis) {
+            const guideAngle = kind === "hand-ergonomic" ? 20 : kind === "nwpen" ? 42 : metrics.axisAngle;
+            const mirrorSign = p.mirror ? -1 : 1;
+            const uAxis = unitDown(guideAngle);
+            axisMarkup = `<line x1="${fmt(hotspot.x)}" y1="${fmt(hotspot.y)}" x2="${fmt(hotspot.x + mirrorSign * uAxis.x * 22)}" y2="${fmt(hotspot.y + uAxis.y * 22)}" stroke="#F59E0B" stroke-width="0.55" stroke-dasharray="1.4 1.0"/>`;
+            if (kind === "arrow" || kind === "help" || kind === "app-starting") {
+              const uL = unitDown(metrics.leftAngle), uR = unitDown(metrics.rightAngle);
+              flankMarkup =
+                `<line x1="${fmt(hotspot.x)}" y1="${fmt(hotspot.y)}" x2="${fmt(hotspot.x + mirrorSign * uL.x * 20)}" y2="${fmt(hotspot.y + uL.y * 20)}" stroke="#0EA5E9" stroke-width="0.45" stroke-dasharray="1.1 1.1" opacity="0.85"/>` +
+                `<line x1="${fmt(hotspot.x)}" y1="${fmt(hotspot.y)}" x2="${fmt(hotspot.x + mirrorSign * uR.x * 20)}" y2="${fmt(hotspot.y + uR.y * 20)}" stroke="#0EA5E9" stroke-width="0.45" stroke-dasharray="1.1 1.1" opacity="0.85"/>`;
+            }
+          }
+          guidesMarkup =
+            `<g pointer-events="none">${flankMarkup}${axisMarkup}` +
+            `<circle cx="${fmt(centroid.x)}" cy="${fmt(centroid.y)}" r="1.15" fill="#10B981" stroke="#FFFFFF" stroke-width="0.35"/>` +
+            `<line x1="${fmt(hotspot.x - 2.2)}" y1="${fmt(hotspot.y)}" x2="${fmt(hotspot.x + 2.2)}" y2="${fmt(hotspot.y)}" stroke="#EF4444" stroke-width="0.45"/>` +
+            `<line x1="${fmt(hotspot.x)}" y1="${fmt(hotspot.y - 2.2)}" x2="${fmt(hotspot.x)}" y2="${fmt(hotspot.y + 2.2)}" stroke="#EF4444" stroke-width="0.45"/>` +
+            `<circle cx="${fmt(hotspot.x)}" cy="${fmt(hotspot.y)}" r="0.7" fill="none" stroke="#EF4444" stroke-width="0.45"/></g>`;
+        }
+
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}" shape-rendering="geometricPrecision">` +
+          defs +
+          `<g${groupFilter}>${contentMarkup}</g>` +
+          guidesMarkup +
+          `</svg>`;
+
+        return { svg, hotspot, centroid, metrics };
+      }
+
+      const state = {
+        activePresetId: "hidpi-optimum",
+        customParams: {
+          "hidpi-optimum": { ...PRESETS["hidpi-optimum"] },
+          "hybrid-100": { ...PRESETS["hybrid-100"] },
+          "legacy-classic": { ...PRESETS["legacy-classic"] }
+        },
+        coreTheme: "dark",
+        cursorKind: "arrow",
+        showGuides: true,
+        showShadow: true,
+        mirror: false,
+        surface: "light",
+        dpiScale: 1,
+        chromeTheme: "light",
+        renderSeq: 0,
+        animFrame: 0
+      };
+
+      const SURFACES = {
+        light: { bg: "#FFFFFF", fg: "#1B1B1B", label: "Light #FFFFFF" },
+        dark: { bg: "#1E1E1E", fg: "#F3F3F3", label: "Dark #1E1E1E" },
+        gray: { bg: "#808080", fg: "#FFFFFF", label: "Mid-gray #808080" }
+      };
+
+      function getEffectiveParams(presetId) {
+        return normalizeParams({ ...state.customParams[presetId], mirror: state.mirror });
+      }
+
+      function rasterizeSvgToCanvas(svgString, pxSize, callback) {
+        const img = new Image();
+        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = pxSize;
+          canvas.height = pxSize;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, pxSize, pxSize);
+          ctx.drawImage(img, 0, 0, pxSize, pxSize);
+          callback(null, canvas);
+        };
+        img.onerror = function () {
+          callback(new Error("SVG rasterization failed"));
+        };
+        img.src = url;
+      }
+
+      function drawPixelInspector(sourceCanvas, zoomCanvas, pxSize, surfaceBg, hotspot, dpiScale) {
+        const zoomFactor = pxSize <= 40 ? 4 : 3;
+        const viewW = pxSize * zoomFactor;
+        const viewH = pxSize * zoomFactor;
+        zoomCanvas.width = viewW;
+        zoomCanvas.height = viewH;
+        const ctx = zoomCanvas.getContext("2d");
+
+        ctx.fillStyle = surfaceBg;
+        ctx.fillRect(0, 0, viewW, viewH);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(sourceCanvas, 0, 0, viewW, viewH);
+
+        ctx.strokeStyle = surfaceBg === "#1E1E1E" ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.10)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 1; i < pxSize; i++) {
+          const pos = i * zoomFactor + 0.5;
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, viewH);
+          ctx.moveTo(0, pos);
+          ctx.lineTo(viewW, pos);
+        }
+        ctx.stroke();
+
+        const hx = Math.round(hotspot.x * dpiScale);
+        const hy = Math.round(hotspot.y * dpiScale);
+        ctx.strokeStyle = "#EF4444";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(hx * zoomFactor + 0.5, hy * zoomFactor + 0.5, zoomFactor - 1, zoomFactor - 1);
+      }
+
+      function renderCompareCards() {
+        const grid = document.getElementById("compare-grid");
+        const surface = SURFACES[state.surface];
+        const pxSize = Math.round(32 * state.dpiScale);
+        const seq = ++state.renderSeq;
+        const presetIds = ["hidpi-optimum", "hybrid-100", "legacy-classic"];
+
+        const roleMeta = CURSOR_ROLES.find((r) => r.id === state.cursorKind);
+        document.getElementById("active-role-name").textContent =
+          roleMeta ? `${roleMeta.label} (${roleMeta.file})` : "Classic hand";
+
+        grid.innerHTML = "";
+
+        presetIds.forEach((pid) => {
+          const params = getEffectiveParams(pid);
+          const vectorRes = buildCursorSvg(state.cursorKind, params, state.coreTheme, {
+            size: 124,
+            showGuides: state.showGuides,
+            showShadow: state.showShadow,
+            frameIndex: state.animFrame,
+            frameCount: 30,
+            uid: `vec-${pid}-${seq}`
+          });
+
+          const arrowRes = buildCursorSvg("arrow", params, state.coreTheme, { size: 32, showGuides: false, showShadow: false });
+          const ergoRes = buildCursorSvg("hand-ergonomic", params, state.coreTheme, { size: 32, showGuides: false, showShadow: false });
+          const classicRes = buildCursorSvg("hand-classic", params, state.coreTheme, { size: 32, showGuides: false, showShadow: false });
+
+          const relArrow = subVec(arrowRes.centroid, arrowRes.hotspot);
+          const relErgo = subVec(ergoRes.centroid, ergoRes.hotspot);
+          const relClassic = subVec(classicRes.centroid, classicRes.hotspot);
+          const ergoShift = vecLength(subVec(relErgo, relArrow));
+          const classicShift = vecLength(subVec(relClassic, relArrow));
+
+          const card = document.createElement("div");
+          card.className = "preset-card" + (state.activePresetId === pid ? " is-selected" : "");
+          card.innerHTML = `
+            <div class="preset-head">
+              <span class="preset-title">${params.label}</span>
+              <span class="badge">${pid === "hidpi-optimum" ? "Symmetric" : pid === "hybrid-100" ? "0 deg plumb" : "Asymmetric"}</span>
+            </div>
+            <div class="preview-stage-row">
+              <div class="stage-box" style="background:${surface.bg};color:${surface.fg};">
+                <span class="stage-label">Vector</span>
+                ${vectorRes.svg}
+              </div>
+              <div class="raster-col">
+                <div class="raster-1x-row" style="background:${surface.bg};color:${surface.fg};">
+                  <span style="font-size:11px;opacity:0.8;">1:1 (${pxSize}px)</span>
+                  <canvas class="c-1x" width="${pxSize}" height="${pxSize}"></canvas>
+                </div>
+                <div class="zoom-box" style="background:${surface.bg};">
+                  <canvas class="c-zoom"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-item"><span class="metric-k">Left / right</span><span class="metric-v">${vectorRes.metrics.leftAngle} / ${vectorRes.metrics.rightAngle} deg</span></div>
+              <div class="metric-item"><span class="metric-k">Bisector</span><span class="metric-v">${vectorRes.metrics.axisAngle} deg</span></div>
+              <div class="metric-item"><span class="metric-k">Hotspot</span><span class="metric-v">(${fmt(vectorRes.hotspot.x)}, ${fmt(vectorRes.hotspot.y)})</span></div>
+              <div class="metric-item"><span class="metric-k">Center of mass</span><span class="metric-v">(${vectorRes.centroid.x.toFixed(1)}, ${vectorRes.centroid.y.toFixed(1)})</span></div>
+              <div class="metric-item"><span class="metric-k">Ergo hand delta</span><span class="metric-v">${ergoShift.toFixed(2)} px</span></div>
+              <div class="metric-item"><span class="metric-k">Classic delta</span><span class="metric-v">${classicShift.toFixed(2)} px</span></div>
+            </div>
+          `;
+          grid.appendChild(card);
+
+          const rasterSvg = buildCursorSvg(state.cursorKind, params, state.coreTheme, {
+            size: pxSize,
+            showGuides: false,
+            showShadow: state.showShadow,
+            frameIndex: state.animFrame,
+            frameCount: 30,
+            uid: `ras-${pid}-${seq}`
+          });
+
+          const c1x = card.querySelector(".c-1x");
+          const cZoom = card.querySelector(".c-zoom");
+
+          rasterizeSvgToCanvas(rasterSvg.svg, pxSize, (err, offscreen) => {
+            if (err || seq !== state.renderSeq) return;
+            const ctx1 = c1x.getContext("2d");
+            ctx1.clearRect(0, 0, pxSize, pxSize);
+            ctx1.drawImage(offscreen, 0, 0);
+            drawPixelInspector(offscreen, cZoom, pxSize, surface.bg, rasterSvg.hotspot, state.dpiScale);
+          });
+        });
+      }
+
+      const gallerySlots = {};
+
+      function renderGallery() {
+        const grid = document.getElementById("gallery-grid");
+        const surface = SURFACES[state.surface];
+        const params = getEffectiveParams(state.activePresetId);
+        document.getElementById("gallery-surface-label").textContent = `Backdrop: ${surface.label}`;
+
+        grid.innerHTML = "";
+        Object.keys(gallerySlots).forEach((k) => delete gallerySlots[k]);
+
+        CURSOR_ROLES.forEach((role) => {
+          const res = buildCursorSvg(role.id, params, state.coreTheme, {
+            size: 52,
+            showGuides: false,
+            showShadow: state.showShadow,
+            frameIndex: role.animated ? state.animFrame : 0,
+            frameCount: role.frames || 30,
+            uid: `gal-${role.id}`
+          });
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gallery-card" + (state.cursorKind === role.id ? " is-selected" : "");
+          btn.dataset.role = role.id;
+          btn.innerHTML = `
+            <div class="gallery-stage" style="background:${surface.bg};color:${surface.fg};">
+              ${res.svg}
+            </div>
+            <div class="gallery-meta">
+              <div class="gallery-title">
+                <span>${role.label}</span>
+                ${role.animated ? '<span class="badge">30 FPS .ani</span>' : ""}
+              </div>
+              <div class="gallery-sub">
+                <span>${role.file}</span>
+                <span>(${fmt(res.hotspot.x)},${fmt(res.hotspot.y)})</span>
+              </div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            state.cursorKind = role.id;
+            document.querySelectorAll("#kind-tabs .seg-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.kind === role.id);
+            });
+            updateAll();
+          });
+          grid.appendChild(btn);
+
+          if (role.animated) {
+            gallerySlots[role.id] = { stage: btn.querySelector(".gallery-stage"), role };
+          }
+        });
+      }
+
+      function applyLiveCssCursors() {
+        const params = getEffectiveParams(state.activePresetId);
+        const handKind = state.cursorKind === "hand-classic" ? "hand-classic" : "hand-ergonomic";
+        const surfaceKind =
+          state.cursorKind === "hand-ergonomic" || state.cursorKind === "hand-classic"
+            ? "arrow"
+            : state.cursorKind;
+
+        const statusEl = document.getElementById("cursor-status");
+        document.getElementById("active-hand-label").textContent =
+          handKind === "hand-classic" ? "Classic hand" : "Ergonomic hand";
+        document.getElementById("active-surface-role-label").textContent = surfaceKind;
+
+        const cursorSize = 32;
+        const surfaceRes = buildCursorSvg(surfaceKind, params, state.coreTheme, {
+          size: cursorSize,
+          showGuides: false,
+          showShadow: state.showShadow,
+          frameIndex: 10,
+          frameCount: 30,
+          uid: `live-surface-${state.renderSeq}`
+        });
+        const ergoRes = buildCursorSvg("hand-ergonomic", params, state.coreTheme, {
+          size: cursorSize,
+          showGuides: false,
+          showShadow: state.showShadow,
+          uid: `live-ergo-${state.renderSeq}`
+        });
+        const classicRes = buildCursorSvg("hand-classic", params, state.coreTheme, {
+          size: cursorSize,
+          showGuides: false,
+          showShadow: state.showShadow,
+          uid: `live-classic-${state.renderSeq}`
+        });
+        const activeHandRes = handKind === "hand-classic" ? classicRes : ergoRes;
+
+        const setZoneCursor = (selector, res, fallback) => {
+          rasterizeSvgToCanvas(res.svg, cursorSize, (err, canvas) => {
+            if (err) {
+              statusEl.textContent = "Fallback CSS cursor (raster failed)";
+              return;
+            }
+            try {
+              const pngUrl = canvas.toDataURL("image/png");
+              const hx = Math.round(res.hotspot.x);
+              const hy = Math.round(res.hotspot.y);
+              document.querySelectorAll(selector).forEach((el) => {
+                el.style.cursor = `url("${pngUrl}") ${hx} ${hy}, ${fallback}`;
+              });
+              statusEl.textContent = `Live CSS cursor active (32px PNG, hotspot ${hx},${hy})`;
+            } catch (e) {
+              statusEl.textContent = "Fallback CSS cursor (canvas export blocked)";
+            }
+          });
+        };
+
+        setZoneCursor(".live-arrow-zone", surfaceRes, "default");
+        setZoneCursor(".live-hand-zone", activeHandRes, "pointer");
+        setZoneCursor("#hover-ergo-box", ergoRes, "pointer");
+        setZoneCursor("#hover-classic-box", classicRes, "pointer");
+      }
+
+      function syncSlidersFromState() {
+        const p = state.customParams[state.activePresetId];
+        const isLockedMode = p.mode === "legacy";
+        const isHybrid = p.mode === "hybrid-vertical";
+
+        const slAxis = document.getElementById("sl-axisAngle");
+        slAxis.disabled = isHybrid || isLockedMode;
+        slAxis.value = isHybrid ? p.apexAngle / 2 : p.axisAngle;
+        document.getElementById("val-axisAngle").textContent = Number(slAxis.value).toFixed(1);
+
+        const slApex = document.getElementById("sl-apexAngle");
+        slApex.disabled = isLockedMode;
+        slApex.value = p.apexAngle;
+        document.getElementById("val-apexAngle").textContent = Number(p.apexAngle).toFixed(1);
+
+        const slStem = document.getElementById("sl-stemLength");
+        slStem.disabled = isLockedMode;
+        slStem.value = p.stemLength;
+        document.getElementById("val-stemLength").textContent = Number(p.stemLength).toFixed(1);
+
+        const slRadius = document.getElementById("sl-rearRadius");
+        slRadius.disabled = isLockedMode;
+        slRadius.value = p.rearRadius;
+        document.getElementById("val-rearRadius").textContent = Number(p.rearRadius).toFixed(2);
+
+        const slOutline = document.getElementById("sl-outlineWidth");
+        slOutline.value = p.outlineWidth;
+        document.getElementById("val-outlineWidth").textContent = Number(p.outlineWidth).toFixed(2);
+
+        const slShadow = document.getElementById("sl-shadowOpacity");
+        slShadow.value = Math.round(p.shadowOpacity * 100);
+        document.getElementById("val-shadowOpacity").textContent = `${Math.round(p.shadowOpacity * 100)}%`;
+
+        document.getElementById("val-strokeJoin").textContent = p.strokeJoin;
+        document.querySelectorAll("#join-tabs .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.join === p.strokeJoin);
+        });
+
+        const exportObj = getEffectiveParams(state.activePresetId);
+        document.getElementById("json-output").textContent = JSON.stringify(exportObj, null, 2);
+      }
+
+      function updateAll() {
+        syncSlidersFromState();
+        renderCompareCards();
+        renderGallery();
+        applyLiveCssCursors();
+      }
+
+      // Smooth 30 FPS preview loop for animated .ani roles in gallery.
+      let lastTick = 0;
+      function animLoop(ts) {
+        if (ts - lastTick >= 33) {
+          lastTick = ts;
+          state.animFrame = (state.animFrame + 1) % 30;
+          const params = getEffectiveParams(state.activePresetId);
+          for (const key of Object.keys(gallerySlots)) {
+            const slot = gallerySlots[key];
+            const res = buildCursorSvg(slot.role.id, params, state.coreTheme, {
+              size: 52,
+              showGuides: false,
+              showShadow: state.showShadow,
+              frameIndex: state.animFrame,
+              frameCount: 30,
+              uid: `gal-live-${slot.role.id}`
+            });
+            slot.stage.innerHTML = res.svg;
+          }
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      function bindSegGroup(containerId, attr, onSelect) {
+        const root = document.getElementById(containerId);
+        root.addEventListener("click", (ev) => {
+          const btn = ev.target.closest(".seg-btn");
+          if (!btn) return;
+          root.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(btn.dataset[attr]);
+          updateAll();
+        });
+      }
+
+      bindSegGroup("preset-tabs", "preset", (val) => { state.activePresetId = val; });
+      bindSegGroup("theme-tabs", "core", (val) => { state.coreTheme = val; });
+      bindSegGroup("kind-tabs", "kind", (val) => { state.cursorKind = val; });
+      bindSegGroup("surface-tabs", "surface", (val) => { state.surface = val; });
+      bindSegGroup("dpi-tabs", "dpi", (val) => { state.dpiScale = parseFloat(val); });
+      bindSegGroup("join-tabs", "join", (val) => {
+        state.customParams[state.activePresetId].strokeJoin = val;
+      });
+
+      document.getElementById("opt-guides").addEventListener("change", (e) => {
+        state.showGuides = e.target.checked;
+        updateAll();
+      });
+      document.getElementById("opt-shadow").addEventListener("change", (e) => {
+        state.showShadow = e.target.checked;
+        updateAll();
+      });
+      document.getElementById("opt-mirror").addEventListener("change", (e) => {
+        state.mirror = e.target.checked;
+        updateAll();
+      });
+
+      document.getElementById("btn-chrome-theme").addEventListener("click", () => {
+        state.chromeTheme = state.chromeTheme === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.chromeTheme);
+        document.getElementById("btn-chrome-theme").textContent =
+          state.chromeTheme === "light" ? "Chrome: Light" : "Chrome: Dark";
+      });
+
+      const bindSlider = (id, key, transform = (v) => parseFloat(v)) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          const p = state.customParams[state.activePresetId];
+          p[key] = transform(e.target.value);
+          if (p.mode === "hybrid-vertical") {
+            p.axisAngle = p.apexAngle / 2;
+          }
+          updateAll();
+        });
+      };
+
+      bindSlider("sl-axisAngle", "axisAngle");
+      bindSlider("sl-apexAngle", "apexAngle");
+      bindSlider("sl-stemLength", "stemLength");
+      bindSlider("sl-rearRadius", "rearRadius");
+      bindSlider("sl-outlineWidth", "outlineWidth");
+      bindSlider("sl-shadowOpacity", "shadowOpacity", (v) => parseFloat(v) / 100);
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.customParams[state.activePresetId] = { ...PRESETS[state.activePresetId] };
+        updateAll();
+      });
+
+      document.getElementById("btn-copy-json").addEventListener("click", () => {
+        const text = document.getElementById("json-output").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById("btn-copy-json");
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy preset JSON"; }, 1200);
+          });
+        }
+      });
+
+      document.querySelectorAll(".target-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          const rect = btn.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = ev.clientX - cx;
+          const dy = ev.clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          document.getElementById("click-readout").textContent =
+            `${btn.dataset.size}px target: dx=${dx.toFixed(1)}, dy=${dy.toFixed(1)} (${dist.toFixed(1)}px)`;
+        });
+      });
+
+      updateAll();
+      requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-11-29
+
+### Added
+
+- Built all 17 Windows 11 pointer roles across 15 static multi-DPI cursor files and 2 smooth 30 FPS animated rings (`Working in background` and `Busy`), aligning each pointer's stem and notch along the exact optical bisector with razor-sharp zero-radius hotspots, dual-contrast outlines, and subtle contact shadows.
+- Packaged four ready-to-install variants (`Axis-Dark-HiDPI`, `Axis-Light-HiDPI`, `Axis-Dark-Hybrid100`, and `Axis-Light-Hybrid100`) so both high-DPI displays and classic 100%-scaling office monitors render crisp edges without stair-stepping or haloing.
+- Designed an ergonomically tilted link-selection hand anchored at the same `(4, 4)` relative hotspot as the primary arrow so hovering over hyperlinks no longer causes a jarring horizontal body shift.
+- Added zero-UAC per-user PowerShell installers (`Apply-Cursor.ps1` inside each variant archive and a unified switcher script in the repository) alongside standard Windows `Install.inf` packages for instant activation and one-command rollback to Windows defaults.
+- Included an offline Fluent 2 comparison workbench (`preview/workbench.html`) with an 8x pixel-grid inspector and live CSS hover surfaces, backed by automated geometry checks and native Win32 cursor loading verification.
