@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-29
+
+### Fixed
+
+- Fixed SVG drop-shadow filter bounds to use fixed canvas coordinates (`userSpaceOnUse`), eliminating shadow pulsation during animated ring previews and preventing subtle shadow clipping on narrow cursors (`Text select`, `Vertical resize`, `Horizontal resize`, and `Busy`).
+- Updated the preview workbench animation loop to mutate only the rotating progress arc in place with elapsed-time pacing instead of rebuilding the SVG DOM and filter layer each frame.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

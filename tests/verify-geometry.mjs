@@ -36,6 +36,14 @@ for (const presetId of Object.keys(PRESETS)) {
     for (const kind of allKinds) {
       const res = buildCursorSvg(kind, preset, themeId, { showGuides: true, showShadow: true });
       assertWellFormedSvg(res.svg);
+      assert.ok(
+        res.svg.includes('filterUnits="userSpaceOnUse"'),
+        `Shadow SVG must use userSpaceOnUse filterUnits (${presetId}/${themeId}/${kind})`
+      );
+      assert.ok(
+        !res.svg.includes('x="-25%"'),
+        `Shadow SVG must not use objectBoundingBox percentage bounds (${presetId}/${themeId}/${kind})`
+      );
       svgCheckCount += 1;
 
       const pad = preset.outlineWidth + 1.5;
@@ -166,6 +174,18 @@ const htmlFiles = [path.join(ROOT, "preview", "workbench.html"), ARTIFACT_PATH];
 
 for (const filePath of htmlFiles) {
   const html = fs.readFileSync(filePath, "utf8");
+  assert.ok(
+    html.includes('filterUnits="userSpaceOnUse"'),
+    `Missing userSpaceOnUse shadow filter in ${filePath}`
+  );
+  assert.ok(
+    html.includes('data-spinner-arc="1"'),
+    `Missing data-spinner-arc hook in ${filePath}`
+  );
+  assert.ok(
+    !html.includes("slot.stage.innerHTML"),
+    `Forbidden per-frame innerHTML teardown found in ${filePath}`
+  );
   const scriptMatches = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.ok(scriptMatches.length > 0, `Expected inline script in ${filePath}`);
   for (const m of scriptMatches) {

@@ -933,7 +933,7 @@ export function buildCursorSvg(kind = "arrow", rawParams = {}, themeId = "dark",
     const ringMarkup =
       `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}" fill="none" stroke="${theme.stroke}" stroke-width="${fmt(haloW)}" opacity="0.92"/>` +
       `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R)}" fill="none" stroke="${theme.track}" stroke-width="${fmt(ringW)}"/>` +
-      `<path d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.15)}" stroke-linecap="round"/>`;
+      `<path data-spinner-arc="1" d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.15)}" stroke-linecap="round"/>`;
     contentMarkup = a.markup + ringMarkup;
     hotspot = a.hotspot;
     centroid = a.centroid;
@@ -949,7 +949,7 @@ export function buildCursorSvg(kind = "arrow", rawParams = {}, themeId = "dark",
     contentMarkup =
       `<circle cx="${cx}" cy="${cy}" r="${fmt(R)}" fill="none" stroke="${theme.stroke}" stroke-width="${fmt(haloW)}" opacity="0.92"/>` +
       `<circle cx="${cx}" cy="${cy}" r="${fmt(R)}" fill="none" stroke="${theme.track}" stroke-width="${fmt(ringW)}"/>` +
-      `<path d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.2)}" stroke-linecap="round"/>`;
+      `<path data-spinner-arc="1" d="${arcD}" fill="none" stroke="${theme.accent}" stroke-width="${fmt(ringW + 0.2)}" stroke-linecap="round"/>`;
     hotspot = { x: cx, y: cy };
     centroid = { x: cx, y: cy };
     pointsForBounds = [{ x: cx - R, y: cy - R }, { x: cx + R, y: cy + R }];
@@ -1039,7 +1039,7 @@ export function buildCursorSvg(kind = "arrow", rawParams = {}, themeId = "dark",
   const bounds = computeBounds(pointsForBounds);
   const defs =
     showShadow && p.shadowOpacity > 0
-      ? `<defs><filter id="${filterId}" x="-25%" y="-25%" width="160%" height="160%"><feDropShadow dx="0.8" dy="1.4" stdDeviation="1.1" flood-color="${theme.shadowColor}" flood-opacity="${fmt(p.shadowOpacity)}"/></filter></defs>`
+      ? `<defs><filter id="${filterId}" filterUnits="userSpaceOnUse" x="-2" y="-2" width="36" height="36"><feDropShadow dx="0.8" dy="1.4" stdDeviation="1.1" flood-color="${theme.shadowColor}" flood-opacity="${fmt(p.shadowOpacity)}"/></filter></defs>`
       : "";
   const groupFilter = showShadow && p.shadowOpacity > 0 ? ` filter="url(#${filterId})"` : "";
 

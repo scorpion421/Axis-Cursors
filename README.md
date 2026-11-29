@@ -1,6 +1,6 @@
 # Axis cursors for Windows 11
 
-![Version](https://img.shields.io/badge/Version-1.0.0-0067C0)
+![Version](https://img.shields.io/badge/Version-1.0.1-0067C0)
 ![Tests](https://img.shields.io/badge/Tests-passing-107C10)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Node.js%2024%20%7C%20Win32-5C2D91)
 ![License](https://img.shields.io/badge/License-Apache%202.0%20%2B%20Commons%20Clause-444444)
@@ -28,7 +28,7 @@ Axis replaces the legacy 1-bit pixel-grid compromises of traditional Windows poi
 
 ### Install from a release archive (recommended)
 
-1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.0.0.zip`) or `Axis-Cursors-All-Variants-v1.0.0.zip` from Releases.
+1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.0.1.zip`) or `Axis-Cursors-All-Variants-v1.0.1.zip` from Releases.
 2. Extract the archive into a folder of your choice.
 3. Run the bundled per-user installer (no administrator elevation required):
 
