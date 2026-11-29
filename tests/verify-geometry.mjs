@@ -16,8 +16,6 @@ import {
 } from "../src/cursor-geometry.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const ARTIFACT_PATH =
-  "C:/Users/Claymore/.gemini/antigravity/brain/64df53d2-1d2e-4c5f-a63f-123f96dcb8e9/cursor_workbench.html";
 
 function assertWellFormedSvg(svg) {
   assert.ok(svg.startsWith("<svg "), "SVG must start with <svg");
@@ -177,7 +175,7 @@ for (const presetId of ["hidpi-optimum", "hybrid-100"]) {
   );
 }
 
-// 7 & 8. Script parsing and strict ASCII / dash hygiene across all deliverables.
+// 7 & 8. Script parsing, portability, and strict ASCII / dash hygiene across repo files.
 const filesToInspect = [
   path.join(ROOT, "src", "cursor-geometry.js"),
   path.join(ROOT, "src", "win-cursor-codec.js"),
@@ -185,7 +183,6 @@ const filesToInspect = [
   path.join(ROOT, "scripts", "apply-scheme.ps1"),
   path.join(ROOT, "scripts", "package-releases.py"),
   path.join(ROOT, "preview", "workbench.html"),
-  ARTIFACT_PATH,
   path.join(ROOT, "README.md"),
   path.join(ROOT, "CHANGELOG.md"),
   path.join(ROOT, "LICENSE"),
@@ -193,7 +190,7 @@ const filesToInspect = [
   path.join(ROOT, "tests", "verify-binaries.py")
 ];
 
-const htmlFiles = [path.join(ROOT, "preview", "workbench.html"), ARTIFACT_PATH];
+const htmlFiles = [path.join(ROOT, "preview", "workbench.html")];
 
 for (const filePath of htmlFiles) {
   const html = fs.readFileSync(filePath, "utf8");
@@ -216,10 +213,19 @@ for (const filePath of htmlFiles) {
   }
 }
 
+const forbiddenLocalPaths = [
+  "C:" + "/Users/",
+  "C:" + "\\Users\\",
+  ".gemini" + "/antigravity"
+];
+
 for (const filePath of filesToInspect) {
   const content = fs.readFileSync(filePath, "utf8");
   assert.ok(!content.includes("\u2014"), `Forbidden em-dash found in ${filePath}`);
   assert.ok(!content.includes("\u2013"), `Forbidden en-dash found in ${filePath}`);
+  for (const bad of forbiddenLocalPaths) {
+    assert.ok(!content.includes(bad), `Hardcoded local developer path (${bad}) found in ${filePath}`);
+  }
   for (let i = 0; i < content.length; i++) {
     const code = content.charCodeAt(i);
     assert.ok(

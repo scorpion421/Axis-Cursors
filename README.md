@@ -1,6 +1,6 @@
 # Axis cursors for Windows 11
 
-![Version](https://img.shields.io/badge/Version-1.0.2-0067C0)
+![Version](https://img.shields.io/badge/Version-1.1.0-0067C0)
 ![Tests](https://img.shields.io/badge/Tests-passing-107C10)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Node.js%2024%20%7C%20Win32-5C2D91)
 ![License](https://img.shields.io/badge/License-Apache%202.0%20%2B%20Commons%20Clause-444444)
@@ -28,18 +28,26 @@ Axis replaces the legacy 1-bit pixel-grid compromises of traditional Windows poi
 
 ### Install from a release archive (recommended)
 
-1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.0.2.zip`) or `Axis-Cursors-All-Variants-v1.0.2.zip` from Releases.
+1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.1.0.zip`) or `Axis-Cursors-All-Variants-v1.1.0.zip` from Releases.
 2. Extract the archive into a folder of your choice.
-3. Run the bundled per-user installer (no administrator elevation required):
+3. Run the bundled installer using the built-in **Windows PowerShell 5.1** (`powershell.exe`, included with every Windows 11 installation; PowerShell 7 `pwsh` also works identically; no administrator elevation required):
 
 ```powershell
-pwsh -File .\Apply-Cursor.ps1
+powershell -ExecutionPolicy Bypass -File .\Apply-Cursor.ps1
 ```
 
-To revert immediately to the built-in Windows 11 cursors at any time:
+Before changing any pointer setting, the installer saves an exact snapshot of your prior cursor registry configuration (`(Default)`, `Scheme Source`, and all 17 role entries including unexpanded `REG_EXPAND_SZ` paths) to `%LOCALAPPDATA%\AxisCursors\previous-cursors-backup.json`. Switching between Axis variants preserves your original pre-Axis backup.
+
+To restore your exact previous cursor configuration at any time:
 
 ```powershell
-pwsh -File .\Apply-Cursor.ps1 -RestoreDefault
+powershell -ExecutionPolicy Bypass -File .\Apply-Cursor.ps1 -RestorePrevious
+```
+
+To reset all cursors to the built-in Windows 11 defaults instead:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Apply-Cursor.ps1 -RestoreDefault
 ```
 
 Alternatively, right-click `Install.inf` inside any variant folder and select **Install** to register the scheme under `C:\Windows\Cursors` and apply it via Windows Mouse Properties.
@@ -50,20 +58,21 @@ Prerequisites: **Node.js 24+**, **Python 3.12+**, and **Microsoft Edge** (or Goo
 
 ```powershell
 npm run build
-npm test
 npm run package
+npm test
 ```
 
 ## Usage and commands
 
 ### Repository switcher script
 
-After building from source, list, apply, or restore any scheme directly with `scripts/apply-scheme.ps1`:
+After building from source, list, apply, restore your previous setup, or reset to Windows 11 defaults directly with `scripts/apply-scheme.ps1` (compatible with built-in Windows PowerShell 5.1 and PowerShell 7):
 
 ```powershell
-pwsh -File .\scripts\apply-scheme.ps1 -List
-pwsh -File .\scripts\apply-scheme.ps1 -Scheme Axis-Light-HiDPI
-pwsh -File .\scripts\apply-scheme.ps1 -RestoreDefault
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-scheme.ps1 -List
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-scheme.ps1 -Scheme Axis-Light-HiDPI
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-scheme.ps1 -RestorePrevious
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-scheme.ps1 -RestoreDefault
 ```
 
 ### Interactive preview workbench

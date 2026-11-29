@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-29
+
+### Added
+
+- Added lossless pre-install cursor registry backup (`%LOCALAPPDATA%\AxisCursors\previous-cursors-backup.json`) and `-RestorePrevious` rollback in both `scripts/apply-scheme.ps1` and per-variant `Apply-Cursor.ps1` installers, preserving custom schemes, `REG_EXPAND_SZ` paths, and previously unset keys without overwriting the original backup when switching between Axis variants.
+- Added automated regression checks verifying repository path portability and isolated Windows PowerShell 5.1 backup-switch-restore round-trips.
+
+### Fixed
+
+- Removed the hardcoded local developer artifact path from `tests/verify-geometry.mjs` so `npm test` runs cleanly on any machine and fails if personal paths are reintroduced.
+- Replaced PowerShell 7 (`pwsh`) examples in documentation and release tooling with built-in Windows PowerShell 5.1 (`powershell -ExecutionPolicy Bypass -File ...`) and verified full Windows PowerShell 5.1 compatibility.
+
 ## [1.0.2] - 2026-11-29
 
 ### Fixed

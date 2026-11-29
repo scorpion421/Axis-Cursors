@@ -1,11 +1,16 @@
 import ctypes
 from ctypes import wintypes
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
+import winreg
+import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -177,10 +182,97 @@ def verify_powershell_ast(ps_path: Path) -> None:
         f"[void][System.Management.Automation.Language.Parser]::ParseFile('{ps_path}', [ref]$tokens, [ref]$errors); "
         "if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }"
     )
-    res = subprocess.run(["pwsh", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
-    if res.returncode != 0:
-        res = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
-    assert res.returncode == 0, f"PowerShell parse error: {res.stderr}\n{res.stdout}"
+    res = subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
+    assert res.returncode == 0, f"Windows PowerShell 5.1 parse error: {res.stderr}\n{res.stdout}"
+    if shutil.which("pwsh"):
+        res7 = subprocess.run(["pwsh", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
+        assert res7.returncode == 0, f"pwsh parse error: {res7.stderr}\n{res7.stdout}"
+
+
+def delete_reg_tree(root_key: int, subkey_path: str) -> None:
+    try:
+        with winreg.OpenKey(root_key, subkey_path, 0, winreg.KEY_ALL_ACCESS) as key:
+            while True:
+                try:
+                    child = winreg.EnumKey(key, 0)
+                    delete_reg_tree(root_key, f"{subkey_path}\\{child}")
+                except OSError:
+                    break
+        winreg.DeleteKey(root_key, subkey_path)
+    except FileNotFoundError:
+        pass
+
+
+def verify_ps51_backup_and_restore(
+    script_path: Path,
+    extra_apply_args: list[str],
+    extra_switch_args: list[str] | None = None,
+) -> None:
+    subkey_path = f"Software\\AxisCursorsTest_{os.getpid()}"
+    temp_dir = Path(tempfile.mkdtemp(prefix="axis-ps51-test-"))
+    backup_file = temp_dir / "previous-cursors-backup.json"
+
+    try:
+        delete_reg_tree(winreg.HKEY_CURRENT_USER, subkey_path)
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, subkey_path, 0, winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "CustomUserScheme")
+            winreg.SetValueEx(key, "Scheme Source", 0, winreg.REG_DWORD, 1)
+            winreg.SetValueEx(key, "Arrow", 0, winreg.REG_EXPAND_SZ, "%SYSTEMROOT%\\cursors\\custom_arrow.cur")
+            winreg.SetValueEx(key, "Hand", 0, winreg.REG_SZ, "C:\\Custom\\custom_hand.cur")
+
+        base_args = [
+            "powershell.exe",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script_path),
+        ]
+        isolated_args = [
+            "-RegistrySubKey",
+            subkey_path,
+            "-BackupPath",
+            str(backup_file),
+            "-NoRefresh",
+        ]
+
+        res1 = subprocess.run(base_args + extra_apply_args + isolated_args, capture_output=True, text=True)
+        assert res1.returncode == 0, f"PS 5.1 apply failed: {res1.stderr}\n{res1.stdout}"
+        assert backup_file.exists(), "Backup JSON was not created during apply"
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey_path, 0, winreg.KEY_READ) as key:
+            arrow_val, arrow_kind = winreg.QueryValueEx(key, "Arrow")
+            assert arrow_val.endswith("normal.cur") and arrow_kind == winreg.REG_SZ
+
+        if extra_switch_args:
+            res2 = subprocess.run(base_args + extra_switch_args + isolated_args, capture_output=True, text=True)
+            assert res2.returncode == 0, f"PS 5.1 switch failed: {res2.stderr}\n{res2.stdout}"
+            backup_data = json.loads(backup_file.read_text(encoding="utf-8"))
+            default_entry = next(e for e in backup_data["Entries"] if e["Name"] == "")
+            assert default_entry["Value"] == "CustomUserScheme", "Backup was overwritten on second apply"
+
+        res3 = subprocess.run(
+            base_args + ["-RestorePrevious"] + isolated_args, capture_output=True, text=True
+        )
+        assert res3.returncode == 0, f"PS 5.1 RestorePrevious failed: {res3.stderr}\n{res3.stdout}"
+        assert not backup_file.exists(), "Backup JSON should be deleted after RestorePrevious"
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey_path, 0, winreg.KEY_READ) as key:
+            assert winreg.QueryValueEx(key, "") == ("CustomUserScheme", winreg.REG_SZ)
+            assert winreg.QueryValueEx(key, "Scheme Source") == (1, winreg.REG_DWORD)
+            assert winreg.QueryValueEx(key, "Arrow") == (
+                "%SYSTEMROOT%\\cursors\\custom_arrow.cur",
+                winreg.REG_EXPAND_SZ,
+            )
+            assert winreg.QueryValueEx(key, "Hand") == ("C:\\Custom\\custom_hand.cur", winreg.REG_SZ)
+            try:
+                winreg.QueryValueEx(key, "Pin")
+                raise AssertionError("Previously absent 'Pin' value should be deleted on RestorePrevious")
+            except FileNotFoundError:
+                pass
+    finally:
+        delete_reg_tree(winreg.HKEY_CURRENT_USER, subkey_path)
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 def main() -> int:
@@ -210,10 +302,28 @@ def main() -> int:
 
     ps_script = ROOT / "scripts" / "apply-scheme.ps1"
     verify_powershell_ast(ps_script)
+    verify_ps51_backup_and_restore(
+        ps_script,
+        extra_apply_args=["-Scheme", "Axis-Light-HiDPI"],
+        extra_switch_args=["-Scheme", "Axis-Dark-HiDPI"],
+    )
+
+    pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    release_zip = ROOT / "releases" / f"Axis-Light-HiDPI-v{pkg['version']}.zip"
+    if release_zip.exists():
+        extract_dir = Path(tempfile.mkdtemp(prefix="axis-zip-ps51-"))
+        try:
+            with zipfile.ZipFile(release_zip, "r") as zf:
+                zf.extractall(extract_dir)
+            bundled_ps1 = extract_dir / "Axis-Light-HiDPI" / "Apply-Cursor.ps1"
+            verify_powershell_ast(bundled_ps1)
+            verify_ps51_backup_and_restore(bundled_ps1, extra_apply_args=[])
+        finally:
+            shutil.rmtree(extract_dir, ignore_errors=True)
 
     print(
         f"PASS: parsed and Win32 LoadCursorFromFileW-verified all {total_files} cursor binaries "
-        f"across {len(SCHEMES)} schemes, 4 Install.inf files, and apply-scheme.ps1 AST."
+        f"across {len(SCHEMES)} schemes, 4 Install.inf files, and Windows PowerShell 5.1 backup/restore."
     )
     return 0
 

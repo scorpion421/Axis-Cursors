@@ -21,15 +21,20 @@ FIXED_ZIP_TIME = (2026, 11, 29, 0, 0, 0)
 
 APPLY_CURSOR_PS1_TEMPLATE = """[CmdletBinding(DefaultParameterSetName = "Apply")]
 param(
-    [Parameter(ParameterSetName = "Restore", Mandatory = $true)]
-    [switch]$RestoreDefault
+    [Parameter(ParameterSetName = "RestorePrevious", Mandatory = $true)]
+    [switch]$RestorePrevious,
+
+    [Parameter(ParameterSetName = "RestoreDefault", Mandatory = $true)]
+    [switch]$RestoreDefault,
+
+    [string]$RegistrySubKey = "Control Panel\\Cursors",
+    [string]$BackupPath = (Join-Path (Join-Path $env:LOCALAPPDATA "AxisCursors") "previous-cursors-backup.json"),
+    [switch]$NoRefresh
 )
 
 $ErrorActionPreference = "Stop"
 
 $SchemeName = "__SCHEME_NAME__"
-$CursorsRegPath = "HKCU:\\Control Panel\\Cursors"
-$SchemesRegPath = "HKCU:\\Control Panel\\Cursors\\Schemes"
 
 $RoleMap = @(
     @{ Key = "Arrow"; File = "normal.cur" },
@@ -51,7 +56,18 @@ $RoleMap = @(
     @{ Key = "Person"; File = "person.cur" }
 )
 
+function Get-ManagedValueNames {
+    $names = @("", "Scheme Source")
+    foreach ($role in $RoleMap) {
+        $names += $role.Key
+    }
+    return $names
+}
+
 function Invoke-CursorRefresh {
+    if ($NoRefresh) {
+        return
+    }
     $sig = @"
 using System;
 using System.Runtime.InteropServices;
@@ -70,21 +86,124 @@ public static class AxisCursorRefreshNative {
     }
 }
 
-if ($PSCmdlet.ParameterSetName -eq "Restore") {
-    if (-not (Test-Path $CursorsRegPath)) {
-        New-Item -Path $CursorsRegPath -Force | Out-Null
+function Save-PreviousCursorConfig {
+    param(
+        [string]$SubKeyPath,
+        [string]$BackupFile
+    )
+
+    if (Test-Path $BackupFile) {
+        return
     }
-    Set-ItemProperty -Path $CursorsRegPath -Name "(Default)" -Value ""
-    Set-ItemProperty -Path $CursorsRegPath -Name "Scheme Source" -Value 0 -Type DWord
-    foreach ($role in $RoleMap) {
-        Set-ItemProperty -Path $CursorsRegPath -Name $role.Key -Value ""
+
+    $backupDir = Split-Path -Parent $BackupFile
+    if ($backupDir -and -not (Test-Path $backupDir)) {
+        New-Item -Path $backupDir -ItemType Directory -Force | Out-Null
     }
+
+    $regKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($SubKeyPath, $false)
+    $entries = @()
+    try {
+        foreach ($name in (Get-ManagedValueNames)) {
+            $val = $null
+            if ($null -ne $regKey) {
+                $val = $regKey.GetValue($name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+            }
+            if ($null -ne $val) {
+                $kind = $regKey.GetValueKind($name).ToString()
+                $entries += [pscustomobject]@{
+                    Name = $name
+                    Exists = $true
+                    Kind = $kind
+                    Value = $val
+                }
+            } else {
+                $entries += [pscustomobject]@{
+                    Name = $name
+                    Exists = $false
+                    Kind = $null
+                    Value = $null
+                }
+            }
+        }
+    } finally {
+        if ($null -ne $regKey) {
+            $regKey.Close()
+        }
+    }
+
+    $payload = [pscustomobject]@{
+        Version = 1
+        CapturedAt = (Get-Date).ToString("o")
+        SubKey = $SubKeyPath
+        Entries = $entries
+    }
+    $json = $payload | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($BackupFile, $json, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Restore-PreviousCursorConfig {
+    param(
+        [string]$SubKeyPath,
+        [string]$BackupFile
+    )
+
+    if (-not (Test-Path $BackupFile)) {
+        throw "No previous cursor backup found at $BackupFile. Use -RestoreDefault to reset to Windows 11 defaults."
+    }
+
+    $rawJson = [System.IO.File]::ReadAllText($BackupFile, [System.Text.Encoding]::UTF8)
+    $backup = $rawJson | ConvertFrom-Json
+    $regKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($SubKeyPath)
+    try {
+        foreach ($entry in $backup.Entries) {
+            if ($entry.Exists) {
+                $kind = [System.Enum]::Parse([Microsoft.Win32.RegistryValueKind], [string]$entry.Kind)
+                if ($kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
+                    $regKey.SetValue([string]$entry.Name, [int]$entry.Value, $kind)
+                } else {
+                    $regKey.SetValue([string]$entry.Name, [string]$entry.Value, $kind)
+                }
+            } else {
+                $regKey.DeleteValue([string]$entry.Name, $false)
+            }
+        }
+    } finally {
+        $regKey.Close()
+    }
+
+    Remove-Item -Path $BackupFile -Force
     Invoke-CursorRefresh
-    Write-Output "Restored default Windows 11 cursor scheme."
+    Write-Output "Restored previous Windows cursor configuration."
+}
+
+if ($PSCmdlet.ParameterSetName -eq "RestorePrevious") {
+    Restore-PreviousCursorConfig -SubKeyPath $RegistrySubKey -BackupFile $BackupPath
     exit 0
 }
 
-$TargetDir = Join-Path $env:LOCALAPPDATA (Join-Path "AxisCursors" $SchemeName)
+if ($PSCmdlet.ParameterSetName -eq "RestoreDefault") {
+    $regKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RegistrySubKey)
+    try {
+        $regKey.SetValue("", "", [Microsoft.Win32.RegistryValueKind]::String)
+        $regKey.SetValue("Scheme Source", 0, [Microsoft.Win32.RegistryValueKind]::DWord)
+        foreach ($role in $RoleMap) {
+            $regKey.SetValue($role.Key, "", [Microsoft.Win32.RegistryValueKind]::String)
+        }
+    } finally {
+        $regKey.Close()
+    }
+    Invoke-CursorRefresh
+    Write-Output "Restored default Windows 11 cursor scheme."
+    if (Test-Path $BackupPath) {
+        Write-Output "Previous custom backup is still saved at $BackupPath (use -RestorePrevious to restore it)."
+    }
+    exit 0
+}
+
+Save-PreviousCursorConfig -SubKeyPath $RegistrySubKey -BackupFile $BackupPath
+
+$TargetDir = Join-Path (Join-Path $env:LOCALAPPDATA "AxisCursors") $SchemeName
 New-Item -Path $TargetDir -ItemType Directory -Force | Out-Null
 
 $SchemePaths = @()
@@ -98,24 +217,29 @@ foreach ($role in $RoleMap) {
     $SchemePaths += $dstFile
 }
 
-if (-not (Test-Path $CursorsRegPath)) {
-    New-Item -Path $CursorsRegPath -Force | Out-Null
-}
-if (-not (Test-Path $SchemesRegPath)) {
-    New-Item -Path $SchemesRegPath -Force | Out-Null
+$SchemesSubKey = "$RegistrySubKey\\Schemes"
+$schemesKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($SchemesSubKey)
+try {
+    $schemesKey.SetValue($SchemeName, ($SchemePaths -join ","), [Microsoft.Win32.RegistryValueKind]::String)
+} finally {
+    $schemesKey.Close()
 }
 
-Set-ItemProperty -Path $SchemesRegPath -Name $SchemeName -Value ($SchemePaths -join ",")
-Set-ItemProperty -Path $CursorsRegPath -Name "(Default)" -Value $SchemeName
-Set-ItemProperty -Path $CursorsRegPath -Name "Scheme Source" -Value 1 -Type DWord
-
-foreach ($role in $RoleMap) {
-    $dstFile = Join-Path $TargetDir $role.File
-    Set-ItemProperty -Path $CursorsRegPath -Name $role.Key -Value $dstFile
+$regKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RegistrySubKey)
+try {
+    $regKey.SetValue("", $SchemeName, [Microsoft.Win32.RegistryValueKind]::String)
+    $regKey.SetValue("Scheme Source", 1, [Microsoft.Win32.RegistryValueKind]::DWord)
+    foreach ($role in $RoleMap) {
+        $dstFile = Join-Path $TargetDir $role.File
+        $regKey.SetValue($role.Key, $dstFile, [Microsoft.Win32.RegistryValueKind]::String)
+    }
+} finally {
+    $regKey.Close()
 }
 
 Invoke-CursorRefresh
 Write-Output "Applied Windows 11 cursor scheme '$SchemeName' from $TargetDir"
+Write-Output "Run with -RestorePrevious to restore your prior cursors, or -RestoreDefault for Windows 11 defaults."
 """
 
 
@@ -126,12 +250,11 @@ def validate_powershell_syntax(script_text: str) -> None:
         "[void][System.Management.Automation.Language.Parser]::ParseInput($inputText, [ref]$tokens, [ref]$errors); "
         "if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }"
     )
-    res = subprocess.run(["pwsh", "-NoProfile", "-Command", cmd], input=script_text, capture_output=True, text=True)
-    if res.returncode != 0:
-        res = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", cmd], input=script_text, capture_output=True, text=True
-        )
-    assert res.returncode == 0, f"Generated Apply-Cursor.ps1 failed AST validation:\n{res.stderr}\n{res.stdout}"
+    res = subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], input=script_text, capture_output=True, text=True)
+    assert res.returncode == 0, f"Generated Apply-Cursor.ps1 failed Windows PowerShell 5.1 AST validation:\n{res.stderr}\n{res.stdout}"
+    if shutil.which("pwsh"):
+        res7 = subprocess.run(["pwsh", "-NoProfile", "-Command", cmd], input=script_text, capture_output=True, text=True)
+        assert res7.returncode == 0, f"Generated Apply-Cursor.ps1 failed pwsh AST validation:\n{res7.stderr}\n{res7.stdout}"
 
 
 def write_zip_bytes(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
