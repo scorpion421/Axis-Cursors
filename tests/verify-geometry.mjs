@@ -183,6 +183,7 @@ const filesToInspect = [
   path.join(ROOT, "scripts", "apply-scheme.ps1"),
   path.join(ROOT, "scripts", "package-releases.py"),
   path.join(ROOT, "preview", "workbench.html"),
+  path.join(ROOT, "docs", "index.html"),
   path.join(ROOT, "README.md"),
   path.join(ROOT, "CHANGELOG.md"),
   path.join(ROOT, "LICENSE"),
@@ -190,7 +191,10 @@ const filesToInspect = [
   path.join(ROOT, "tests", "verify-binaries.py")
 ];
 
-const htmlFiles = [path.join(ROOT, "preview", "workbench.html")];
+const htmlFiles = [
+  path.join(ROOT, "preview", "workbench.html"),
+  path.join(ROOT, "docs", "index.html")
+];
 
 for (const filePath of htmlFiles) {
   const html = fs.readFileSync(filePath, "utf8");
@@ -211,6 +215,30 @@ for (const filePath of htmlFiles) {
   for (const m of scriptMatches) {
     new Function(m[1]);
   }
+}
+
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+const pagesNoJekyll = path.join(ROOT, "docs", ".nojekyll");
+assert.ok(fs.existsSync(pagesNoJekyll), "docs/.nojekyll must exist for GitHub Pages");
+
+const pagesHtml = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
+const requiredPageMarkers = [
+  "https://github.com/scorpion421/Axis-Cursors",
+  "https://github.com/scorpion421/Axis-Cursors/releases/latest",
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/Axis-Dark-HiDPI-v${pkg.version}.zip`,
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/Axis-Light-HiDPI-v${pkg.version}.zip`,
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/Axis-Dark-Hybrid100-v${pkg.version}.zip`,
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/Axis-Light-Hybrid100-v${pkg.version}.zip`,
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/Axis-Cursors-All-Variants-v${pkg.version}.zip`,
+  `https://github.com/scorpion421/Axis-Cursors/releases/download/v${pkg.version}/SHA256SUMS.txt`,
+  'id="workbench"',
+  'id="compare-grid"',
+  'id="gallery-grid"',
+  'id="testpad-grid"',
+  'id="json-output"'
+];
+for (const marker of requiredPageMarkers) {
+  assert.ok(pagesHtml.includes(marker), `docs/index.html is missing required marker: ${marker}`);
 }
 
 const forbiddenLocalPaths = [

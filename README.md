@@ -1,6 +1,7 @@
 # Axis cursors for Windows 11
 
-![Version](https://img.shields.io/badge/Version-1.1.0-0067C0)
+![Version](https://img.shields.io/badge/Version-1.2.0-0067C0)
+[![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-0067C0)](https://scorpion421.github.io/Axis-Cursors/)
 ![Tests](https://img.shields.io/badge/Tests-passing-107C10)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Node.js%2024%20%7C%20Win32-5C2D91)
 ![License](https://img.shields.io/badge/License-Apache%202.0%20%2B%20Commons%20Clause-444444)
@@ -28,7 +29,7 @@ Axis replaces the legacy 1-bit pixel-grid compromises of traditional Windows poi
 
 ### Install from a release archive (recommended)
 
-1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.1.0.zip`) or `Axis-Cursors-All-Variants-v1.1.0.zip` from Releases.
+1. Download your preferred variant archive (for example `Axis-Light-HiDPI-v1.2.0.zip`) or `Axis-Cursors-All-Variants-v1.2.0.zip` from [Releases](https://github.com/scorpion421/Axis-Cursors/releases/latest) or the [live project site](https://scorpion421.github.io/Axis-Cursors/#variants).
 2. Extract the archive into a folder of your choice.
 3. Run the bundled installer using the built-in **Windows PowerShell 5.1** (`powershell.exe`, included with every Windows 11 installation; PowerShell 7 `pwsh` also works identically; no administrator elevation required):
 
@@ -77,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\apply-scheme.ps1 -RestoreDefa
 
 ### Interactive preview workbench
 
-Open `preview/workbench.html` in any modern browser to compare `HiDPI optimum`, `100% DPI hybrid`, and `Windows legacy reference` side by side with an 8x pixel-grid inspector, live 30 FPS gallery preview, and real CSS `cursor: url(...)` hover test tiles.
+Explore the [live project site and interactive workbench](https://scorpion421.github.io/Axis-Cursors/) directly in your browser, or open `preview/workbench.html` offline to compare `HiDPI optimum`, `100% DPI hybrid`, and `Windows legacy reference` side by side with an 8x pixel-grid inspector, live 30 FPS gallery preview, and real CSS `cursor: url(...)` hover test tiles.
 
 ### Included Windows 11 cursor roles
 
@@ -112,6 +113,9 @@ Axis-Cursors/
 |-- LICENSE
 |-- README.md
 |-- package.json
+|-- docs/
+|   |-- .nojekyll                 # Bypass Jekyll processing on GitHub Pages
+|   |-- index.html                # GitHub Pages showcase with embedded interactive workbench
 |-- preview/
 |   |-- workbench.html          # Offline Fluent 2 comparison and pixel-grid workbench
 |-- scripts/
